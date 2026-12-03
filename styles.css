@@ -628,8 +628,6 @@ body.v .stage { gap: 30px; }
 /* Upright, the iPhone's rear lens is behind the top-right of the screen: the camera sits in
    that corner (4 pt from the edge) so it lines up with the real lens. */
 body.v .cam-slot { align-self: flex-end; margin: 4px -8px 0 0; }
-/* selfie camera (screen or Lens view): sit by the phone's real selfie camera, top-centre upright */
-body.v.selfie .cam-slot { align-self: center; margin: 4px 0 0; }
 /* Full (full-screen photos): in the empty space just under the camera, on the right */
 .full-row { display: none; }
 body.v .full-row { display: flex; align-self: stretch; justify-content: flex-end; margin: -8px 4px auto; padding-bottom: 18px; }
@@ -726,7 +724,7 @@ body.fullcam.lens-view.v .fs-view > .camera {
   top: calc(-5.4 * var(--mm, 6.25px));
   transform: translateX(-50%);
 }
-body.fullcam .f-notch { --m: var(--mm, 6.25px); } /* real millimetres, whatever the body's size */
+body.fullcam .f-notch { --m: var(--mm, 6.25px); --notch-x: 50%; --notch-y: 50%; } /* real millimetres, whatever the body's size */
 /* upright: the picture sits at the top, like the normal vertical layout */
 body.fullcam.v .fs-view > .lcd { align-self: start; margin-top: 52px; } /* below the exit button */
 .fs-exit.flip-btn svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -757,18 +755,8 @@ body:not(.v) .dock { margin-top: auto; }
    top-left corner, so the camera sits in the corner with its viewfinder over the real lens. */
 @media (pointer: coarse) {
   body:not(.v) .cam-slot { align-self: flex-start; margin: 4px 0 auto; }
-  /* sideways selfie (screen or Lens view): the whole camera sits on the left, half way down,
-     by the real selfie camera */
-  body:not(.v).selfie .cam-slot {
-    position: absolute;
-    left: calc(var(--pl) + 2px);
-    top: 50%;
-    transform: translateY(-50%);
-    margin: 0;
-  }
-  body:not(.v).selfie .camera { margin-top: 0; }
   /* Every option sits in one fixed panel between the camera's column and the capture column,
-     so nothing moves when the camera does (rear: top-left corner; selfie: left, half way down). */
+     clear of the camera in the top-left corner. */
   body:not(.v) .dock {
     position: absolute;
     z-index: 4;
@@ -789,11 +777,10 @@ body:not(.v) .dock { margin-top: auto; }
     margin-bottom: 16px; /* captions */
   }
   body:not(.v) .side-l .big-mode { width: 42px; height: 42px; }
-  body:not(.v) .dock .toggles { gap: 4px; }
+  body:not(.v) .dock .toggles { gap: 6px; margin-bottom: 12px; }
   body:not(.v) .name-row { flex-wrap: wrap; row-gap: 6px; }
   body:not(.v) .name-tg { height: 32px; padding: 0 11px; font-size: 12px; }
-  /* colours (+ Install): bottom-left corner, under the camera's column (clear of it at the top
-     for the rear camera and half way down for the selfie camera) */
+  /* colours (+ Install): bottom-left corner, under the camera */
   body:not(.v) .dock-row {
     position: absolute;
     bottom: 0;
@@ -1015,14 +1002,15 @@ body.rec .f-flash { background: radial-gradient(ellipse at 50% 40%, #ffd1c8, #ff
   --m: calc(1.7241 * var(--u));
 }
 .f-notch .strip { position: absolute; background: #050506; box-shadow: inset 0 0 calc(0.4 * var(--m)) rgba(255, 255, 255, 0.06); }
+/* --notch-x / --notch-y: where the real notch is, measured from the camera (set by placeNotch) */
 body.v .f-notch .strip {
-  left: 50%; top: 0;
+  left: var(--notch-x, 50%); top: 0;
   width: calc(35 * var(--m)); height: calc(5.4 * var(--m));
   transform: translateX(-50%);
   border-radius: 0 0 calc(2.6 * var(--m)) calc(2.6 * var(--m));
 }
 body:not(.v) .f-notch .strip {
-  top: 50%; left: 0;
+  top: var(--notch-y, 50%); left: 0;
   width: calc(5.4 * var(--m)); height: calc(35 * var(--m));
   transform: translateY(-50%);
   border-radius: 0 calc(2.6 * var(--m)) calc(2.6 * var(--m)) 0;
@@ -1136,6 +1124,22 @@ body:not(.v) .dock .v-only { display: none; }
 .tg:active { transform: scale(0.93); }
 .tg svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .tg[aria-pressed='true'] { background: var(--ink); color: var(--page); }
+/* option row: a caption under each button, saying what it is (and whether it's on) */
+.toggles .tg { position: relative; }
+.toggles .tg::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 10px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toggles .tg[aria-pressed='true']::after { color: var(--ink); }
+.toggles { margin-bottom: 14px; gap: 12px; }
 .tg-text span { font: 800 12px/1 var(--mono); letter-spacing: 0.02em; }
 #flashBtn[aria-pressed='true'] { color: #ffd23a; }
 #dateBtn[aria-pressed='true'] { color: var(--stamp); }

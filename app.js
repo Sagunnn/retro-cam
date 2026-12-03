@@ -739,9 +739,21 @@
     return false;
   }
   function resetWatchdog() { lastVideoTime = -1; stalledSince = 0; }
+  // Lens view draws the iPhone's notch on the camera's front. The camera doesn't move for the selfie
+  // camera, so the drawn notch is placed where the real one is: the middle of the screen's top edge
+  // (upright) or left edge (sideways), measured from the camera.
+  function placeNotch() {
+    const app = document.querySelector('.app'), slot = document.querySelector('.cam-slot'), cam = $('camera');
+    if (!app || !slot || fullCam || !slot.contains(cam)) return;
+    let x = 0, y = 0;
+    for (let n = cam; n && n !== app; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    slot.style.setProperty('--notch-x', `${Math.round(app.clientWidth / 2 - x)}px`);
+    slot.style.setProperty('--notch-y', `${Math.round(app.clientHeight / 2 - y)}px`);
+  }
   function setLayout(vertical) {
     document.body.classList.toggle('v', vertical);
     document.body.classList.toggle('flip', !vertical && VERTICAL.matches);
+    requestAnimationFrame(placeNotch);
     document.querySelectorAll('.layout-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(vertical));
       b.setAttribute('aria-label', vertical ? 'Vertical layout (tap for horizontal)' : 'Horizontal layout (tap for vertical)');
@@ -1678,6 +1690,7 @@
       b.setAttribute('aria-pressed', String(state.hq));
       b.setAttribute('aria-label', state.hq ? 'High quality on (tap for vintage)' : 'Vintage quality (tap for high quality)');
     });
+    el.hqBtn.dataset.label = state.hq ? 'HQ on' : 'Vintage';
     el.hudFlash.toggleAttribute('hidden', !state.flash);
     el.hudFacing.textContent = state.facing === 'user'
       ? (state.wideActive ? 'SELFIE WIDE' : 'SELFIE')
@@ -1722,6 +1735,7 @@
     el.frameBtn.setAttribute('aria-label', `${FRAME_NAME[state.frame]} (tap to change)`);
     el.muteBtn.setAttribute('aria-pressed', String(state.muted));
     el.muteBtn.setAttribute('aria-label', state.muted ? 'Sound off' : 'Sound on');
+    el.muteBtn.dataset.label = state.muted ? 'Muted' : 'Sound';
   }
 
   function setColor(c, announce) {
@@ -2049,7 +2063,8 @@
     setColor(state.color, false);
     updateHud();
     bind();
-    setFullCam(true); // opens in full-screen camera mode; its exit button shows the whole camera
+    if (window.ResizeObserver) new ResizeObserver(() => placeNotch()).observe(document.querySelector('.stage'));
+    else window.addEventListener('resize', placeNotch);
     initBattery();
     initInstall();
     syncRoll();

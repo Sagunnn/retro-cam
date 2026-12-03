@@ -67,8 +67,7 @@ CNAME           custom domain for GitHub Pages
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
   Shots taken with Dispo off are unaffected. Turning it on explains this on the camera's screen
   (tap the message to close it).
-- **Camera** (next to Full): full-screen camera mode. The app opens in this mode; the exit button
-  (top-right corner) shows the whole camera with all the options, and **Camera** brings it back. The live picture fills the screen on the left
+- **Camera** (next to Full): full-screen camera mode. The live picture fills the screen on the left
   (rendered at twice the size) with only Play, ▲ ▼ and a capture button on the right, plus a button
   to leave (top-right corner), small toggles for video mode, HQ / vintage, Wide / normal and (selfie)
   Lens, and the capture button far right, half way down, with flip camera above it and the
@@ -83,13 +82,14 @@ CNAME           custom domain for GitHub Pages
   window, flash window, rainbow band, and the iPhone's own notch hardware: front camera, Face ID
   sensors and speaker, drawn life-size and lined up with the real notch), so you don't see yourself, just like holding the
   real thing. Tap the camera's front or a capture button to shoot; it turns back to show the photo
-  for the 5-second review, then back to the lens. The flash window glows red while recording. In Lens view the drawn lens follows
-  the phone's real selfie camera: upright, the camera is centred near the top with its lens in the
-  middle near the top; sideways, the whole camera sits on the left, half way down, with its lens at the left end.
+  for the 5-second review, then back to the lens. The flash window glows red while recording. The
+  camera stays where it is for both cameras; the drawn notch is placed where the phone's real notch
+  is (the middle of the screen's top edge upright, its left edge sideways).
 - **HQ** (in the option row) switches from the vintage look to high quality: full camera resolution
   (the largest 4:3 crop, up to 4032×3024), the chosen look's colours without grain or JPEG crunch, saved at high quality.
   Video goes to 960×720. Off by default.
-- Option row: sound, flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, two
+- Option row (each with a caption: Sound / Muted, Flash, Date, Vintage / HQ on, Save, Flip): sound,
+  flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, the
   named buttons: **Vertical mode** / **Horizontal mode** (tap to switch), **Camera mode** / **Video mode**
   (turns red in video mode) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
