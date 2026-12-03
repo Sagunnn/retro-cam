@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
-  <link rel="stylesheet" href="styles.css?v=495f6f919b">
+  <link rel="stylesheet" href="styles.css?v=a918f06b17">
 </head>
 <body data-color="yellow">
 
@@ -111,7 +111,11 @@
 
       <!-- horizontal layout: arrows + a second capture button at the right edge, Play on the left -->
       <div class="side side-r">
-        <button class="tg flip-btn" aria-label="Switch front / rear camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13.5a3 3 0 0 0 5.6 1.3m.4-3a3 3 0 0 0-5.6-1.3"/></svg></button>
+        <!-- flip camera + flash, above the zoom rocker -->
+        <div class="side-tools">
+          <button class="tg flip-btn" aria-label="Switch front / rear camera" data-label="Flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13.5a3 3 0 0 0 5.6 1.3m.4-3a3 3 0 0 0-5.6-1.3"/></svg></button>
+          <button class="tg flash-btn" aria-pressed="false" aria-label="Flash" data-label="Flash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg></button>
+        </div>
         <div class="arrow-pair">
           <button class="arrow-btn" data-step="-1" aria-label="Up"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5 6.5 15.5h11z"/></svg></button>
           <button class="arrow-btn" data-step="1" aria-label="Down"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16.5 6.5 8.5h11z"/></svg></button>
@@ -134,7 +138,7 @@
             <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
             <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
           </button>
-          <button class="tg" id="flashBtn" aria-pressed="false" aria-label="Flash" data-label="Flash">
+          <button class="tg flash-btn" id="flashBtn" aria-pressed="false" aria-label="Flash" data-label="Flash">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>
           </button>
           <button class="tg" id="dateBtn" aria-pressed="false" aria-label="Date stamp" data-label="Date">
@@ -279,6 +283,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="app.js?v=ded09a8db1" defer></script>
+  <script src="app.js?v=d861f6ab10" defer></script>
 </body>
 </html>

@@ -1736,7 +1736,7 @@
     $('modeName').setAttribute('aria-label', video ? 'Video mode (tap for camera)' : 'Camera mode (tap for video)');
     el.modeBtn2.setAttribute('aria-label', video ? 'Video mode on' : 'Video mode off');
     el.shutterBtn.setAttribute('aria-label', video ? (state.recording ? 'Stop recording' : 'Start recording') : 'Take photo');
-    el.flashBtn.setAttribute('aria-pressed', String(state.flash));
+    document.querySelectorAll('.flash-btn').forEach((b) => b.setAttribute('aria-pressed', String(state.flash)));
     el.dateBtn.setAttribute('aria-pressed', String(state.date));
     el.frameBtn.setAttribute('aria-pressed', String(state.frame !== 'none'));
     setPill(el.frameBtn, FRAME_NAME[state.frame], FRAME_SHORT[state.frame]);
@@ -1867,13 +1867,13 @@
     }));
     el.lcd.addEventListener('pointerdown', () => { audio(); });
     document.querySelectorAll('.flip-btn').forEach((b) => b.addEventListener('click', flipCamera));
-    el.flashBtn.addEventListener('click', () => {
+    document.querySelectorAll('.flash-btn').forEach((fb) => fb.addEventListener('click', () => {
       press();
       state.flash = !state.flash;
       store.set('flash', state.flash);
       updateHud();
       lcdMsg(state.flash ? (state.facing === 'environment' && state.torch ? 'FLASH ON' : 'SCREEN FLASH') : 'FLASH OFF');
-    });
+    }));
     el.dateBtn.addEventListener('click', () => {
       press();
       state.date = !state.date;

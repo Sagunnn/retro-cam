@@ -755,31 +755,37 @@ body:not(.v) .dock { margin-top: auto; }
    top-left corner, so the camera sits in the corner with its viewfinder over the real lens. */
 @media (pointer: coarse) {
   body:not(.v) .cam-slot { align-self: flex-start; margin: 4px 0 auto; }
-  /* Options panel between the camera's column and the capture column, in three tiers:
-     1 view/mode buttons (3×2), 2 quick toggles, 3 mode pills. Its top lines up with the camera's
-     top; the colour row (bottom-left, under the camera) lines up with its bottom. */
+  /* Horizontal on a phone, three zones:
+     left   - the camera, then the set-and-forget settings (Sound, Date, Vintage/HQ, Save), then
+              the colours + Install, all lined up with the camera's left edge;
+     middle - the shooting panel: Play / Wide / Full / Camera / Dispo / Lens (3×2) and the three
+              mode pills, centred top to bottom;
+     right  - flip + flash, the zoom rocker and the shutter. */
   body:not(.v) .dock {
+    --camh: calc(var(--camw) * 24.5 / 58);
+    --camtop: calc(14px + 0.026 * var(--camw));      /* camera's top edge, from the top padding */
     position: absolute;
     z-index: 4;
-    top: calc(var(--pt) + 14px + 0.026 * var(--camw)); /* = the camera's top edge */
+    top: var(--pt);
+    bottom: var(--pb);
     left: calc(var(--pl) + 24px + var(--camw));
-    right: calc(var(--pr) + 8px + 78px + 24px);        /* 24px clear of the shutter column */
+    right: calc(var(--pr) + 8px + 80px + 24px);        /* 24px clear of the shutter column (flip + flash: 80px) */
     margin: 0;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 20px;
   }
-  /* hairline between the settings and the physical controls */
+  /* hairline between the shooting panel and the physical controls, as tall as the panel */
   body:not(.v) .dock::after {
     content: '';
     position: absolute;
-    top: 0;
-    bottom: 0;
+    top: 50%;
     right: -12px;
     width: 1px;
+    height: 176px;
+    transform: translateY(-50%);
     background: rgba(255, 255, 255, 0.08);
   }
   body:not(.v) .side-r { right: calc(var(--pr) + 8px); }
-  /* tier 1 */
   body:not(.v) .dock .side-l {
     position: static;
     display: grid;
@@ -789,22 +795,35 @@ body:not(.v) .dock { margin-top: auto; }
     margin-bottom: 18px; /* captions */
   }
   body:not(.v) .side-l .big-mode { width: 40px; height: 40px; }
-  /* tier 2 */
-  body:not(.v) .dock .toggles { gap: 10px; margin-bottom: 16px; }
-  body:not(.v) .dock .toggles .tg { width: 36px; height: 36px; }
-  body:not(.v) .dock .toggles .tg svg { width: 17px; height: 17px; }
-  /* tier 3: one row of three, short names */
   body:not(.v) .name-row { width: 100%; gap: 6px; }
   body:not(.v) .name-tg { height: 30px; padding: 0 4px; font-size: 11px; }
   body:not(.v) .name-tg .nm-l { display: none; }
   body:not(.v) .name-tg .nm-s { display: inline; }
-  /* colours (+ Install): bottom-left corner, under the camera, level with the bottom of tier 3 */
+  /* left: settings row 16px under the camera, smaller and subtler (flash lives by the flip button) */
+  body:not(.v) .dock .toggles {
+    position: absolute;
+    top: calc(var(--camtop) + var(--camh) + 16px);
+    left: calc(-12px - var(--camw));
+    gap: 12px;
+    margin: 0;
+  }
+  body:not(.v) .dock .toggles .tg { width: 34px; height: 34px; background: rgba(255, 255, 255, 0.04); }
+  body:not(.v) .dock .toggles .tg[aria-pressed='true'] { background: var(--ink); }
+  body:not(.v) .dock .toggles .tg svg { width: 16px; height: 16px; }
+  body:not(.v) .dock .toggles .tg-text span { font-size: 11px; }
+  body:not(.v) .dock .toggles .flash-btn { display: none; }
+  /* colours + Install 14px under the settings row (34px buttons + their captions) */
   body:not(.v) .dock-row {
     position: absolute;
-    bottom: 0;
+    top: calc(var(--camtop) + var(--camh) + 16px + 34px + 16px + 14px);
     left: calc(-12px - var(--camw));
     gap: 14px;
   }
+  /* flip + flash side by side above the zoom rocker, with captions */
+  body:not(.v) .side-tools { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+  body:not(.v) .side-tools .tg { width: 36px; height: 36px; }
+  body:not(.v) .side-tools .tg svg { width: 17px; height: 17px; }
+  body:not(.v) .side-tools .flash-btn { display: grid; }
 }
 body.v .below {
   display: grid;
@@ -1127,7 +1146,7 @@ body:not(.v) .dock .v-only { display: none; }
 /* the three mode pills: one row of equal thirds */
 .name-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 body.v .name-row { width: min(351px, 100cqw - 24px); }
-.name-tg { justify-content: center; min-width: 0; padding: 0 4px; font-size: 13px; overflow: hidden; }
+.chip.name-tg { justify-content: center; min-width: 0; padding: 0 6px; font-size: 13px; overflow: hidden; }
 .name-tg .nm-s { display: none; }
 #modeName[aria-pressed='true'] { color: #ff6b5e; } /* video: red like the REC light */
 .dock-row { display: flex; align-items: center; justify-content: center; gap: 24px; }
@@ -1162,6 +1181,24 @@ body.v .name-row { width: min(351px, 100cqw - 24px); }
 }
 .toggles .tg[aria-pressed='true']::after { color: #fff; }
 .toggles { margin-bottom: 14px; gap: 12px; }
+.side-tools { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.side-tools .flash-btn { display: none; }
+.side-tools .tg { position: relative; }
+.side-tools .tg::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 11px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: #9ca3af;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.side-tools .tg[aria-pressed='true']::after { color: #fff; }
+body:not(.v) .side-tools .tg::after { content: none; }
+@media (pointer: coarse) { body:not(.v) .side-tools .tg::after { content: attr(data-label); } }
 .tg-text span { font: 800 12px/1 var(--mono); letter-spacing: 0.02em; }
 #flashBtn[aria-pressed='true'] { color: #ffd23a; }
 #dateBtn[aria-pressed='true'] { color: var(--stamp); }

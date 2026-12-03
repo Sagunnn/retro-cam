@@ -48,7 +48,7 @@ CNAME           custom domain for GitHub Pages
 - **▲ / ▼** change the look: Y2K (default: bright, slightly cool, gently faded), Airy, Warm, Film,
   CCD, Vivid, Teal, Pink, B&W, Sepia. You can also swipe across the screen. Extra ▲ ▼
   and Play buttons sit next to the camera: horizontal = arrows above the right-edge capture button
-  and Play in the options panel; vertical = Play, Capture and Video in one row, with the arrows stacked above Video.
+  and Play in the middle panel; vertical = Play, Capture and Video in one row, with the arrows stacked above Video.
 - **Save** (download arrow in the row of toggles) opens the film roll: tick the shots you want, then
   **Save to Photos** (share sheet → *Save Images*). Select all / Delete are there too.
 - **▶ Playback:** shows your newest shot on the camera's screen; **▼** goes to older shots, **▲** to
@@ -93,13 +93,14 @@ CNAME           custom domain for GitHub Pages
   named buttons: **Vertical mode** / **Horizontal mode** (tap to switch), **Camera mode** / **Video mode**
   (turns red in video mode) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
-  Colour dots are on their own row underneath (horizontal: bottom-left corner, under the camera,
-  with Install). In horizontal mode the options sit in a fixed panel in three tiers (Play / Wide /
-  Full / Camera / Dispo / Lens, then the flat quick toggles, then the three mode pills with short
-  names: Horizontal, Camera, Film), top level with the camera, with a hairline before the shutter
-  column. Lens is dimmed with the rear camera. The panel sits
-  between the camera and the capture column and never moves; flip camera sits above the right-hand
-  arrows. Lens keeps its place in both layouts (dimmed with the rear camera).
+  Colour dots are on their own row underneath. Lens keeps its place in both layouts (dimmed with
+  the rear camera).
+- **Horizontal on a phone** has three zones. Left: the camera, then a small row of set-and-forget
+  settings (Sound, Date, Vintage/HQ, Save) lined up with its left edge, then the colours + Install.
+  Middle: the shooting panel, centred top to bottom: Play / Wide / Full / Camera / Dispo / Lens
+  (3 × 2) and the three mode pills with short names (Horizontal, Camera, Film). Right: Flip and
+  Flash side by side above the zoom rocker, then the shutter. Nothing moves when you switch between
+  the rear and selfie cameras.
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
 ## Deploy on GitHub Pages (retro.sagunpradhan.com.np)
