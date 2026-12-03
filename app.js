@@ -107,13 +107,16 @@
     b.innerHTML = `<span class="nm-l">${long}</span><span class="nm-s">${short}</span>`;
   }
 
+  try { localStorage.removeItem('retrocam.dispo'); } catch { /* ignore */ }
   const state = {
     color: COLOR_NAMES[store.get('color', 'yellow')] ? store.get('color', 'yellow') : 'yellow',
     filter: Math.min(Math.max(0, store.get('filter', 0) | 0), FILTERS.length - 1),
     frame: FRAMES.includes(store.get('frame', 'film')) ? store.get('frame', 'film') : 'film',
     hq: !!store.get('hq', false),
     lensOnly: !!store.get('lensOnly', false),
-    disposable: !!store.get('dispo', false), // shots can't be seen for 5 minutes, like a disposable camera
+    // Dispo: shots can't be seen for 5 minutes, like a disposable camera. Off at every launch (not
+    // remembered), so it's never on by surprise.
+    disposable: false,
     wide: !!store.get('wide', false), // rear ultra-wide (0.5×) lens when the phone has one // selfie camera: show the camera's front (lens) instead of its screen // false = vintage (lo-fi 1.6 MP), true = high quality
     date: !!store.get('date', true),
     flash: !!store.get('flash', false),
@@ -1837,7 +1840,6 @@
     document.querySelectorAll('.dispo-btn').forEach((b) => b.addEventListener('click', () => {
       press();
       state.disposable = !state.disposable;
-      store.set('dispo', state.disposable);
       updateHud();
       if (state.disposable) {
         lcdInfo('DISPOSABLE', 'Like a film camera: each shot develops for 5 minutes before you can see it. It\u2019s saved to your roll straight away.', 6000);

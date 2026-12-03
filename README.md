@@ -68,7 +68,7 @@ CNAME           custom domain for GitHub Pages
 - **Dispo** (disposable mode): shoot like a disposable camera. You see through the viewfinder and
   hear the click, but each shot stays "DEVELOPING" (with a countdown) for 5 minutes in playback, the
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
-  Shots taken with Dispo off are unaffected. Turning it on explains this on the camera's screen
+  Shots taken with Dispo off are unaffected. Dispo is always off when the app opens. Turning it on explains this on the camera's screen
   (tap the message to close it).
 - **Big view** (next to Full): full-screen camera mode. The live picture fills the screen on the left
   (rendered at twice the size) with only Play, ▲ ▼ and a capture button on the right, plus a button
