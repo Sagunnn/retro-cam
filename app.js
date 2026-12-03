@@ -103,6 +103,7 @@
     frame: FRAMES.includes(store.get('frame', 'film')) ? store.get('frame', 'film') : 'film',
     hq: !!store.get('hq', false),
     lensOnly: !!store.get('lensOnly', false),
+    disposable: !!store.get('dispo', false), // shots can't be seen for 5 minutes, like a disposable camera
     wide: !!store.get('wide', false), // rear ultra-wide (0.5×) lens when the phone has one // selfie camera: show the camera's front (lens) instead of its screen // false = vintage (lo-fi 1.6 MP), true = high quality
     date: !!store.get('date', true),
     flash: !!store.get('flash', false),
@@ -407,9 +408,21 @@
     ctx.restore();
   }
   // Date inside the picture (used when the film border is off).
+  // The glowing digits are slow to draw (shadow blur), and the live view / video draw them every
+  // frame, so each size is drawn once and reused.
+  const stampCache = new Map();
   function drawDateStamp(ctx, rect, text) {
-    const m = Math.min(rect.w, rect.h);
-    drawSegText(ctx, text, rect.x + rect.w - m * 0.09, rect.y + rect.h - m * 0.065, Math.max(6, m * 0.06));
+    const w = Math.ceil(rect.w), h = Math.ceil(rect.h);
+    const key = `${text}|${w}x${h}`;
+    let c = stampCache.get(key);
+    if (!c) {
+      if (stampCache.size > 6) stampCache.clear();
+      c = makeCanvas(w, h);
+      const m = Math.min(rect.w, rect.h);
+      drawSegText(c.getContext('2d'), text, rect.w - m * 0.09, rect.h - m * 0.065, Math.max(6, m * 0.06));
+      stampCache.set(key, c);
+    }
+    ctx.drawImage(c, rect.x, rect.y);
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -538,14 +551,17 @@
 
   /* -------------------------------------------------------------- live */
   const viewCtx = ctx2d(el.view);
-  const LIVE_FPS = 24;
+  const LIVE_FPS = 30;
+  // ?debug in the URL: per-frame recording timings in window.__recPerf (draw, look, bloom, rest)
+  const DEBUG = /[?&]debug\b/.test(location.search) ? (window.__recPerf = []) : null;
   let lastFrame = 0;
   let rafId = 0;
   function loop(now) {
     rafId = 0;
     if (!state.running) return;
     rafId = requestAnimationFrame(loop);
-    if (state.paused || now - lastFrame < 1000 / LIVE_FPS - 2) return;
+    // (the -4 ms slack lets a 60 Hz screen hit 30 fps: every 2nd refresh)
+    if (state.paused || now - lastFrame < 1000 / (state.recording ? REC_FPS : LIVE_FPS) - 4) return;
     const v = el.video;
     if (watchdog(v, now)) return;
     if (v.readyState < 2 || !v.videoWidth) return;
@@ -554,12 +570,18 @@
     if (state.recording) {
       // develop the recording frame once, then show it on the LCD
       const rw = recCanvas.width, rh = recCanvas.height;
+      const t0 = performance.now();
       drawCover(recCtx, rw, rh, v, v.videoWidth, v.videoHeight, state.mirror, turn);
+      const t1 = performance.now();
       const f = lookFor(state.filter);
       processPixels(recCtx, rw, rh, f, Math.max(rw, rh) / 1792);
+      const t2 = performance.now();
       bloom(recCanvas, recCtx, f.bloom);
+      const t3 = performance.now();
       if (state.date) drawDateStamp(recCtx, { x: 0, y: 0, w: rw, h: rh }, dateString());
       present(recCanvas);
+      if (recTrack) recTrack.requestFrame();
+      if (DEBUG) DEBUG.push([t1 - t0, t2 - t1, t3 - t2, performance.now() - t3]);
       updateRecClock();
       return;
     }
@@ -576,10 +598,10 @@
   /* ------------------------------------------------------------- video */
   // Lo-fi video like a 2000s digicam: 640×320, 24 fps, same colour/grain as photos.
   // 640×320 horizontal, 320×640 vertical
-  const REC_FPS = 24, REC_MAX_S = 60;
+  const REC_FPS = 30, REC_MAX_S = 60;
   const recCanvas = makeCanvas(640, 320);
   const recCtx = ctx2d(recCanvas);
-  let recStart = 0, recChunks = [], recMime = '', recTorch = false;
+  let recStart = 0, recChunks = [], recMime = '', recTorch = false, recTrack = null;
 
   function pickMime() {
     if (!window.MediaRecorder) return null;
@@ -601,7 +623,15 @@
       return;
     }
     [recCanvas.width, recCanvas.height] = state.hq ? shape(960, 480) : shape(640, 320);
-    const stream = recCanvas.captureStream(REC_FPS);
+    // Hand each developed frame to the recorder ourselves (no frames skipped or doubled);
+    // browsers without requestFrame sample the canvas at REC_FPS instead.
+    let stream = recCanvas.captureStream(0);
+    recTrack = stream.getVideoTracks()[0];
+    if (!recTrack || typeof recTrack.requestFrame !== 'function') {
+      stream.getTracks().forEach((t) => t.stop());
+      stream = recCanvas.captureStream(REC_FPS);
+      recTrack = null;
+    }
     const audio = state.stream && state.stream.getAudioTracks()[0];
     if (audio) stream.addTrack(audio);
     let rec;
@@ -652,6 +682,7 @@
     const now = Date.now();
     const rec = {
       kind: 'video', created: now, filter: FILTERS[state.filter].name, n: state.frameNo,
+      developAt: state.disposable ? now + DEVELOP_MS : 0,
       duration: Math.round((now - recStart) / 1000), blob, thumb,
     };
     rec.id = await roll.add(rec);
@@ -785,7 +816,9 @@
     try {
       let stream;
       const wantAudio = state.mode === 'video' && !state.noMic;
-      const video = state.hq
+      // HQ photos get the camera's 4K picture; video never needs more than 1080p (and 4K frames
+      // would slow recording down)
+      const video = state.hq && state.mode !== 'video'
         ? { facingMode: { ideal: state.facing }, width: { ideal: 3840 }, height: { ideal: 2160 } }
         : { facingMode: { ideal: state.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } };
       // Wide (0.5×): pick the rear ultra-wide camera by name (iPhone: "Back Ultra Wide Camera").
@@ -1023,6 +1056,7 @@
     const meta = {
       created: when.getTime(), filter: f.name, frame: state.frame,
       date: state.date, n: state.frameNo,
+      developAt: state.disposable ? when.getTime() + DEVELOP_MS : 0,
     };
     const blob = await canvasToBlob(final, 'image/jpeg', state.hq ? 0.92 : SAVE_QUALITY);
     const k = 384 / Math.max(final.width, final.height);
@@ -1248,13 +1282,18 @@
     el.rollGrid.textContent = '';
     for (const rec of rollList) {
       const b = document.createElement('button');
-      const u = URL.createObjectURL(rec.thumb || rec.blob);
-      gridUrls.push(u);
-      const img = document.createElement('img');
-      img.src = u;
-      img.alt = `${rec.kind === 'video' ? 'Video' : 'Photo'} ${rec.n || rec.id}`;
-      img.loading = 'lazy';
-      b.append(img);
+      if (developing(rec)) {
+        b.classList.add('developing');
+        b.append(devCard(rec));
+      } else {
+        const u = URL.createObjectURL(rec.thumb || rec.blob);
+        gridUrls.push(u);
+        const img = document.createElement('img');
+        img.src = u;
+        img.alt = `${rec.kind === 'video' ? 'Video' : 'Photo'} ${rec.n || rec.id}`;
+        img.loading = 'lazy';
+        b.append(img);
+      }
       if (rec.kind === 'video') b.classList.add('vid');
       b.setAttribute('aria-pressed', String(selected.has(rec.id)));
       b.addEventListener('click', () => {
@@ -1277,6 +1316,9 @@
   }
   // Share sheet on phones (→ "Save Images"), downloads elsewhere. Returns true if shared.
   async function saveRecords(recs) {
+    const waiting = recs.filter(developing).length;
+    recs = recs.filter((r) => !developing(r));
+    if (waiting) toast(waiting === 1 && !recs.length ? 'Still developing.' : `${waiting} still developing, skipped.`);
     // Build the files synchronously so the share sheet still counts as a direct tap (iOS).
     const files = recs.map(toFile).filter(Boolean);
     if (!files.length) return false;
@@ -1307,8 +1349,51 @@
   const lcdShow = { mode: 'live', url: null, timer: 0, list: [], index: 0 };
   const REVIEW_MS = 5000;
 
+  // Disposable mode: a shot "develops" for 5 minutes before you can see it.
+  const DEVELOP_MS = 5 * 60 * 1000;
+  const developing = (rec) => !!rec && rec.developAt > Date.now();
+  function devLeft(until) {
+    const s = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  }
+  function devCard(rec) {
+    const d = document.createElement('div');
+    d.className = 'dev-card';
+    d.innerHTML = `<b>DEVELOPING</b><span data-until="${rec.developAt}">${devLeft(rec.developAt)}</span>`;
+    return d;
+  }
+  // Count down every card on screen; reveal shots as they finish developing.
+  setInterval(() => {
+    const cards = document.querySelectorAll('[data-until]');
+    if (!cards.length) return;
+    let done = false;
+    cards.forEach((c) => {
+      const until = Number(c.dataset.until);
+      if (Date.now() >= until) done = true; else c.textContent = devLeft(until);
+    });
+    if (!done) return;
+    if (!el.rollSheet.hidden) renderRoll();
+    if (lcdShow.mode === 'play') showPlay();
+    if (viewer.open) revealViewerSlides();
+  }, 1000);
+
   function showOnLcd(rec, tag) {
     if (lcdShow.url) URL.revokeObjectURL(lcdShow.url);
+    lcdShow.url = null;
+    const dev = developing(rec);
+    el.pb.classList.toggle('developing', dev);
+    $('pbDev').hidden = !dev;
+    if (dev) {
+      $('pbDevLeft').dataset.until = rec.developAt;
+      $('pbDevLeft').textContent = devLeft(rec.developAt);
+      el.pbImg.hidden = el.pbVid.hidden = true;
+      el.pbVid.pause();
+      el.pbTag.textContent = tag || '';
+      el.pb.hidden = false;
+      state.paused = true;
+      return;
+    }
+    delete $('pbDevLeft').dataset.until;
     lcdShow.url = URL.createObjectURL(rec.blob);
     const isVideo = rec.kind === 'video';
     el.pbImg.hidden = isVideo;
@@ -1343,6 +1428,13 @@
   }
 
   function startReview(rec) {
+    if (developing(rec)) { // disposable: you only hear the click
+      if (lcdShow.mode !== 'live') hideLcdShow();
+      state.paused = false;
+      lcdMsg('DEVELOPING', 1400);
+      updateHud();
+      return;
+    }
     if (lcdShow.mode === 'play') hideLcdShow();
     lcdShow.mode = 'review';
     el.pb.classList.add('review');
@@ -1413,6 +1505,18 @@
       slide.className = 'viewer-slide';
       const url = URL.createObjectURL(rec.blob);
       viewer.urls.push(url);
+      if (developing(rec)) {
+        slide.append(devCard(rec));
+        frag.append(slide);
+        continue;
+      }
+      slide.append(viewerMedia(rec, url));
+      frag.append(slide);
+    }
+    finishOpenViewer(frag, index);
+  }
+  function viewerMedia(rec, url) {
+    {
       let media;
       if (rec.kind === 'video') {
         media = document.createElement('video');
@@ -1428,9 +1532,18 @@
         media.alt = `Shot ${rec.n || rec.id}`;
       }
       media.src = url;
-      slide.append(media);
-      frag.append(slide);
+      return media;
     }
+  }
+  // swap developing cards for the real photo once 5 minutes are up
+  function revealViewerSlides() {
+    [...el.viewerTrack.children].forEach((slide, i) => {
+      const rec = viewer.list[i];
+      if (slide.querySelector('.dev-card') && rec && !developing(rec)) slide.replaceChildren(viewerMedia(rec, viewer.urls[i]));
+    });
+    viewerSync();
+  }
+  function finishOpenViewer(frag, index) {
     el.viewerTrack.textContent = '';
     el.viewerTrack.append(frag);
     el.viewer.hidden = false;
@@ -1539,7 +1652,11 @@
   /* ---------------------------------------------------------------- HUD */
   function updateHud() {
     const f = FILTERS[state.filter];
-    el.hudFilter.textContent = state.hq ? `${f.name} HQ` : f.name;
+    el.hudFilter.textContent = f.name + (state.hq ? ' HQ' : '') + (state.disposable ? ' DISPO' : '');
+    document.querySelectorAll('.dispo-btn').forEach((b) => {
+      b.setAttribute('aria-pressed', String(state.disposable));
+      b.setAttribute('aria-label', state.disposable ? 'Disposable mode on' : 'Disposable mode off');
+    });
     document.querySelectorAll('.hq-toggle').forEach((b) => {
       b.setAttribute('aria-pressed', String(state.hq));
       b.setAttribute('aria-label', state.hq ? 'High quality on (tap for vintage)' : 'Vintage quality (tap for high quality)');
@@ -1674,6 +1791,13 @@
       updateHud();
     }));
     $('front').addEventListener('click', shoot);
+    document.querySelectorAll('.dispo-btn').forEach((b) => b.addEventListener('click', () => {
+      press();
+      state.disposable = !state.disposable;
+      store.set('dispo', state.disposable);
+      updateHud();
+      lcdMsg(state.disposable ? 'DISPOSABLE' : 'DIGITAL', 1100);
+    }));
     document.querySelectorAll('.wide-btn').forEach((b) => b.addEventListener('click', () => {
       press();
       state.wide = !state.wide;

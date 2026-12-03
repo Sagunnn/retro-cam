@@ -334,6 +334,34 @@ body[data-color='clear'] .shell {
 .pb-save { right: 3%; background: var(--ink); color: var(--page); }
 .pb.review .pb-chip { display: none; }
 
+/* Disposable mode: shots stay "developing" for 5 minutes */
+.pb-dev, .dev-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 70, 40, 0.18), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px),
+    #120605;
+  color: #ff9b6b;
+  font-family: var(--mono);
+  text-align: center;
+  letter-spacing: 0.12em;
+}
+.pb-dev { font-size: 5.4cqw; }
+.pb-dev b, .dev-card b { font-weight: 800; }
+.pb-dev span, .dev-card span { font-size: 1.6em; font-weight: 800; color: #ffd0b8; letter-spacing: 0.06em; }
+.pb.developing .pb-save { display: none; }
+.roll-grid button.developing { background: #120605; }
+.roll-grid .dev-card { font-size: 10px; }
+.viewer-slide .dev-card { font-size: 18px; }
+.dispo-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.big-mode.dispo-btn[aria-pressed='true'] { color: #ffd23a; }
+
 /* full-screen viewer: the LCD zoomed up to fill the display; buttons in the empty space */
 .viewer {
   position: absolute;

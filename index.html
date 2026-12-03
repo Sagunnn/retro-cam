@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
-  <link rel="stylesheet" href="styles.css?v=7a99432ecb">
+  <link rel="stylesheet" href="styles.css?v=3905a115c2">
 </head>
 <body data-color="yellow">
 
@@ -54,6 +54,7 @@
               <img id="pbImg" alt="">
               <video id="pbVid" playsinline loop muted hidden></video>
               <span class="pb-tag" id="pbTag"></span>
+              <div class="pb-dev" id="pbDev" hidden><b>DEVELOPING</b><span id="pbDevLeft"></span></div>
               <button class="pb-chip pb-all" id="pbAll">All</button>
               <button class="pb-chip pb-save" id="pbSave">Save</button>
             </div>
@@ -91,7 +92,7 @@
       </div>
 
       <!-- full-screen photos, outside the camera (vertical layout: just under it) -->
-      <div class="full-row"><button class="big-mode fscam-btn" aria-label="Full-screen camera" data-label="Camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><circle cx="12" cy="12" r="2.6"/></svg></button><button class="big-mode full-btn" aria-label="Full screen photos" data-label="Full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button></div>
+      <div class="full-row"><button class="big-mode dispo-btn" aria-pressed="false" aria-label="Disposable mode" data-label="Dispo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="12" rx="2"/><circle cx="14" cy="13" r="3.2"/><rect x="4.5" y="9" width="4" height="2.5" rx="0.6"/><path d="M15 7V5h4v2"/></svg></button><button class="big-mode fscam-btn" aria-label="Full-screen camera" data-label="Camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><circle cx="12" cy="12" r="2.6"/></svg></button><button class="big-mode full-btn" aria-label="Full screen photos" data-label="Full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button></div>
 
       <!-- vertical layout: the camera's left side runs off-screen, so playback + video mode sit below -->
       <div class="below">
@@ -117,6 +118,7 @@
         <button class="tg layout-btn" aria-pressed="false" aria-label="Vertical layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 9.5a8.5 8.5 0 0 1 2-4m15 9a8.5 8.5 0 0 1-2 4"/><path d="m3 6 2.5-.5L6 8m15 10-2.5.5L18 16"/></svg></button>
       </div>
       <div class="side side-l">
+        <button class="big-mode dispo-btn" aria-pressed="false" aria-label="Disposable mode" data-label="Dispo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="12" rx="2"/><circle cx="14" cy="13" r="3.2"/><rect x="4.5" y="9" width="4" height="2.5" rx="0.6"/><path d="M15 7V5h4v2"/></svg></button>
         <button class="big-mode fscam-btn" aria-label="Full-screen camera" data-label="Camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><circle cx="12" cy="12" r="2.6"/></svg></button>
         <button class="big-mode full-btn" aria-label="Full screen photos" data-label="Full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button>
         <button class="big-mode wide-btn" aria-pressed="false" aria-label="Wide lens" data-label="Wide"><span>0.5×</span></button>
@@ -186,6 +188,7 @@
           <button class="big-mode fs-exit lens-btn" aria-pressed="false" aria-label="Lens view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><circle cx="10.6" cy="10.6" r="1" fill="currentColor"/></svg></button>
           <button class="big-mode fs-exit tg-text hq-toggle" aria-pressed="false" aria-label="Vintage quality (tap for high quality)"><span>HQ</span></button>
           <button class="big-mode fs-exit" id="fsMode" aria-pressed="false" aria-label="Video mode"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5z"/></svg></button>
+          <button class="big-mode dispo-btn fs-exit" aria-pressed="false" aria-label="Disposable mode"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="12" rx="2"/><circle cx="14" cy="13" r="3.2"/><rect x="4.5" y="9" width="4" height="2.5" rx="0.6"/><path d="M15 7V5h4v2"/></svg></button>
           <button class="big-mode fs-exit wide-btn" aria-pressed="false" aria-label="Wide lens"><span>0.5×</span></button>
         </div>
         <button class="big-mode" id="fsPlay" aria-label="Playback"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
@@ -247,6 +250,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="app.js?v=60c7e1bda2" defer></script>
+  <script src="app.js?v=3917d22c1b" defer></script>
 </body>
 </html>
