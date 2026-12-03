@@ -1,13 +1,13 @@
 # Retro Cam
 
 A pocket Y2K digital camera that runs in the browser and installs like an app.
-Live lo-fi viewfinder, 1.6 MP photos (1792 × 896, 2:1), four looks, a red-orange LED
+Live lo-fi viewfinder, 1.6 MP photos (1440 × 1080, 4:3, like the real camera's stills), four looks, a red-orange LED
 date stamp, frames, and a film roll that stays on the device.
 
-Photos are developed like a cheap 2000s camera: the picture is processed at ~0.3 MP
+Photos are developed like a cheap 2000s camera: the picture is processed at ~0.5 MP
 (colour, haze, grain), sharpened and JPEG-compressed in the camera, then enlarged to
 1.6 MP. By default it's wrapped in a film border (sprocket holes, frame numbers, and the
-date in the bottom band), so the saved file is about 1954 × 1318.
+date in the bottom band), so the saved file is 1570 × 1420.
 
 Live at **https://retro.sagunpradhan.com.np**
 
@@ -35,7 +35,8 @@ CNAME           custom domain for GitHub Pages
   - **Horizontal**: with the phone upright the whole camera is flipped 90°, so you hold the phone
     sideways (top to the left) like the real camera; the live picture turns with it. With the phone
     actually sideways (rotation lock off) it's simply the horizontal camera.
-  Photos and videos always come out wide (1792×896 photo area, 640×320 video), matching the screen.
+  Photos and videos are 4:3 (1440×1080 photos, 640×480 video). The camera's wide screen shows the
+  4:3 picture in the middle with the readouts either side; full-screen camera mode shows it 4:3.
 - **Light** under the viewfinder: green in photo mode, red in video mode, blinking while recording.
   The red dot on the top-edge button lights up in video mode too.
 - **Shutter:** the big red button on the body, the extra capture button (under the camera in vertical
@@ -58,7 +59,7 @@ CNAME           custom domain for GitHub Pages
   together. Press ▶ or the shutter to go back to shooting.
 - **Video:** the small button with the red dot on the top edge (the camera button below it when
   upright) switches between photo and video.
-  In video mode the shutter starts and stops recording (lo-fi 640×320, 30 fps, with sound, up to
+  In video mode the shutter starts and stops recording (lo-fi 640×480, 30 fps, with sound, up to
   60 s). Video gets the same look and date stamp.
 - **Dispo** (disposable mode): shoot like a disposable camera. You see through the viewfinder and
   hear the click, but each shot stays "DEVELOPING" (with a countdown) for 5 minutes in playback, the
@@ -84,8 +85,8 @@ CNAME           custom domain for GitHub Pages
   the phone's real selfie camera: upright, the camera is centred near the top with its lens in the
   middle near the top; sideways, the whole camera sits on the left, half way down, with its lens at the left end.
 - **HQ** (in the option row) switches from the vintage look to high quality: full camera resolution
-  (up to 3840×1920), the chosen look's colours without grain or JPEG crunch, saved at high quality.
-  Video goes to 960×480. Off by default.
+  (the largest 4:3 crop, up to 4032×3024), the chosen look's colours without grain or JPEG crunch, saved at high quality.
+  Video goes to 960×720. Off by default.
 - Option row: sound, flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, two
   named buttons: **Vertical mode** / **Horizontal mode** (vertical layout only; tap to switch) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**. In

@@ -31,10 +31,12 @@
   const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const IS_MOBILE = IS_IOS || /Android|Mobi/i.test(UA) || !!(navigator.userAgentData && navigator.userAgentData.mobile);
   const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  // The camera is horizontal whichever way the phone is held, so pictures are always 2:1
-  // (an upright phone's portrait camera frame is cropped to the same wide shape).
+  // The camera is horizontal whichever way the phone is held. Pictures are 4:3 like the real
+  // camera's 1440×1080 stills (an upright phone's portrait camera frame is turned and cropped to match).
+  // REF_W: effects (grain size, fringing…) are tuned in px at the full 1440 photo width.
   const VERTICAL = matchMedia('(orientation: portrait)');
   const shape = (long, short) => [long, short];
+  const REF_W = 1440;
   // Horizontal layout in an upright browser = the camera is flipped 90° (body.flip).
   const flipped = () => document.body.classList.contains('flip');
   // How far to turn the camera's portrait frames while flipped (phone held top-to-the-left):
@@ -58,7 +60,7 @@
   //   contrast  slope around mid-grey      lift/roll  black & white points (0..1)
   //   gain      per-channel multiply        shadow/high  tint added to shadows / highlights (0..255)
   //   noise     luma grain amplitude        chroma     colour-noise amplitude
-  //   ca        red-channel offset in px at the full 1792 width (cheap-lens fringing)
+  //   ca        red-channel offset in px at the full 1440 width (cheap-lens fringing)
   // Looks, in ▲ ▼ order. Grain is kept very low: a Charmera picture is soft and airy, not grainy.
   const FILTERS = [
     // default: bright, slightly cool, gently faded, low contrast (modelled on a real Charmera print)
@@ -554,7 +556,7 @@
   function develop(canvas, ctx, opts) {
     const f = lookFor(opts.filter);
     const w = canvas.width, h = canvas.height;
-    processPixels(ctx, w, h, f, Math.max(w, h) / 1792);
+    processPixels(ctx, w, h, f, Math.max(w, h) / REF_W);
     bloom(canvas, ctx, f.bloom);
     if (opts.frame === 'film') return; // film border + date are added around the saved photo
     const rect = drawFrame(ctx, w, h, opts.frame);
@@ -586,7 +588,7 @@
       drawCover(recCtx, rw, rh, v, v.videoWidth, v.videoHeight, state.mirror, turn);
       const t1 = performance.now();
       const f = lookFor(state.filter);
-      processPixels(recCtx, rw, rh, f, Math.max(rw, rh) / 1792);
+      processPixels(recCtx, rw, rh, f, Math.max(rw, rh) / REF_W);
       const t2 = performance.now();
       bloom(recCanvas, recCtx, f.bloom);
       const t3 = performance.now();
@@ -608,10 +610,9 @@
   }
 
   /* ------------------------------------------------------------- video */
-  // Lo-fi video like a 2000s digicam: 640×320, 24 fps, same colour/grain as photos.
-  // 640×320 horizontal, 320×640 vertical
+  // Lo-fi video like a 2000s digicam: 640×480 (HQ 960×720), 30 fps, same colour as photos.
   const REC_FPS = 30, REC_MAX_S = 60;
-  const recCanvas = makeCanvas(640, 320);
+  const recCanvas = makeCanvas(640, 480);
   const recCtx = ctx2d(recCanvas);
   let recStart = 0, recChunks = [], recMime = '', recTorch = false, recTrack = null;
 
@@ -634,7 +635,7 @@
       toast('This browser can’t record video.');
       return;
     }
-    [recCanvas.width, recCanvas.height] = state.hq ? shape(960, 480) : shape(640, 320);
+    [recCanvas.width, recCanvas.height] = state.hq ? shape(960, 720) : shape(640, 480);
     // Hand each developed frame to the recorder ourselves (no frames skipped or doubled);
     // browsers without requestFrame sample the canvas at REC_FPS instead.
     let stream = recCanvas.captureStream(0);
@@ -765,7 +766,7 @@
     if (el.video.paused && el.video.srcObject) el.video.play().catch(() => {});
   }
   function fitView() {
-    const w = fullCam ? 640 : 320, h = fullCam ? 320 : 160;
+    const w = fullCam ? 640 : 256, h = fullCam ? 480 : 192; // 4:3, like the photos
     if (el.view.width !== w || el.view.height !== h) { el.view.width = w; el.view.height = h; }
   }
 
@@ -951,10 +952,10 @@
   }
 
   /* ----------------------------------------------------------- capture */
-  // Output: 1.6 MP in the LCD's shape: 1792×896 horizontal, 896×1792 vertical.
-  // The "sensor": the picture is developed at ~0.3 MP and only then blown up to 1.6 MP,
+  // Output: 1.6 MP, 1440×1080 (4:3), like the real camera's stills.
+  // The "sensor": the picture is developed at ~0.5 MP and only then blown up to 1.6 MP,
   // the way cheap 2000s cameras interpolated a tiny sensor up to the number on the box.
-  const sensor = makeCanvas(1024, 512);
+  const sensor = makeCanvas(832, 624);
   const sensorCtx = ctx2d(sensor);
   const SHARPEN = 0.15;        // a touch of in-camera sharpening (soft, not crunchy)
   const CRUNCH_QUALITY = 0.82; // in-camera JPEG: a little smearing, no harsh blocks
@@ -1009,20 +1010,20 @@
   }
 
   // Shared by live capture and the native-camera fallback.
-  // HQ: the largest 2:1 crop of the camera's own frame (up to 3840 wide), the look's colours,
+  // HQ: the largest 4:3 crop of the camera's own frame (up to 4032 wide), the look's colours,
   // no grain or crunch.
   function developHQ(src, srcW, srcH, mirror, turn) {
     const f = lookFor(state.filter);
     const effW = turn ? srcH : srcW, effH = turn ? srcW : srcH;
-    let W = Math.min(effW, effH * 2, 3840);
-    W = Math.max(2, Math.round(W / 2) * 2);
-    const H = W / 2;
+    let W = Math.min(effW, (effH * 4) / 3, 4032);
+    W = Math.max(4, Math.floor(W / 4) * 4);
+    const H = (W * 3) / 4;
     const out = makeCanvas(W, H);
     const octx = ctx2d(out);
     octx.imageSmoothingEnabled = true;
     octx.imageSmoothingQuality = 'high';
     drawCover(octx, W, H, src, srcW, srcH, mirror, turn);
-    processPixels(octx, W, H, f, W / 1792);
+    processPixels(octx, W, H, f, W / REF_W);
     bloom(out, octx, f.bloom);
     return { out, octx, OUT_W: W, OUT_H: H };
   }
@@ -1036,13 +1037,13 @@
     // 1. tiny sensor: colour, grain and vignette happen at ~0.3 MP, so grain is blotchy once enlarged
     sensorCtx.imageSmoothingEnabled = true;
     sensorCtx.imageSmoothingQuality = 'high';
-    [OUT_W, OUT_H] = shape(1792, 896);
-    const [SENSOR_W, SENSOR_H] = shape(1024, 512);
+    [OUT_W, OUT_H] = shape(1440, 1080);
+    const [SENSOR_W, SENSOR_H] = shape(832, 624);
     if (sensor.width !== SENSOR_W || sensor.height !== SENSOR_H) { sensor.width = SENSOR_W; sensor.height = SENSOR_H; }
     sensorCtx.imageSmoothingEnabled = true;
     sensorCtx.imageSmoothingQuality = 'high';
     drawCover(sensorCtx, SENSOR_W, SENSOR_H, src, srcW, srcH, mirror, turn);
-    processPixels(sensorCtx, SENSOR_W, SENSOR_H, f, 1024 / 1792);
+    processPixels(sensorCtx, SENSOR_W, SENSOR_H, f, SENSOR_W / REF_W);
     // 2. the camera's own sharpening and 3. its JPEG engine
     sharpen(sensorCtx, SENSOR_W, SENSOR_H, SHARPEN);
     const crunched = await decodeImage(await canvasToBlob(sensor, 'image/jpeg', CRUNCH_QUALITY));
