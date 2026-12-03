@@ -808,7 +808,6 @@ body:not(.v) .dock { margin-top: auto; }
     margin: 0;
   }
   body:not(.v) .dock .toggles .tg { width: 34px; height: 34px; background: rgba(255, 255, 255, 0.04); }
-  body:not(.v) .dock .toggles .tg[aria-pressed='true'] { background: var(--ink); }
   body:not(.v) .dock .toggles .tg svg { width: 16px; height: 16px; }
   body:not(.v) .dock .toggles .tg-text span { font-size: 11px; }
   body:not(.v) .dock .toggles .flash-btn { display: none; }
@@ -1224,7 +1223,8 @@ body.v .name-row { width: min(300px, 100cqw - 24px); }
 }
 .tg:active { transform: scale(0.93); }
 .tg svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tg[aria-pressed='true'] { background: var(--ink); color: var(--page); }
+/* on: a dark amber tint (warm ring + icon), quiet enough not to pull focus from the viewfinder */
+.tg[aria-pressed='true'] { background: rgba(255, 176, 50, 0.13); color: #ffb547; box-shadow: 0 0 0 1px rgba(255, 181, 71, 0.55); }
 /* option row: a caption under each button, saying what it is (and whether it's on) */
 .toggles .tg { position: relative; }
 .toggles .tg::after {
@@ -1260,10 +1260,11 @@ body.v .name-row { width: min(300px, 100cqw - 24px); }
 body:not(.v) .side-tools .tg::after { content: none; }
 @media (pointer: coarse) { body:not(.v) .side-tools .tg::after { content: attr(data-label); } }
 .tg-text span { font: 800 12px/1 var(--mono); letter-spacing: 0.02em; }
-#flashBtn[aria-pressed='true'] { color: #ffd23a; }
-#dateBtn[aria-pressed='true'] { color: var(--stamp); }
+#flashBtn[aria-pressed='true'] { color: #ffb547; }
+#dateBtn[aria-pressed='true'] { color: #ffb547; }
 #muteBtn .i-mute { display: none; }
-#muteBtn[aria-pressed='true'] { color: var(--ink-soft); }
+/* muted is 'off', not 'on': no tint, just the crossed-out speaker */
+#muteBtn[aria-pressed='true'] { color: var(--ink-soft); background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
 #muteBtn[aria-pressed='true'] .i-mute { display: block; }
 #muteBtn[aria-pressed='true'] .i-sound { display: none; }
 .flip-btn.single { opacity: 0.4; }
@@ -1504,3 +1505,45 @@ body:not(.v) .side-tools .tg::after { content: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ------------------------------------------ compact landscape (iPhone mini etc.: height <= 430px)
+   A container query on .app, so it also applies when an upright phone shows the camera turned
+   sideways (the app is rotated then, and the screen itself is portrait). */
+@media (pointer: coarse) {
+  @container (max-height: 430px) {
+    /* right column: icon-only flip + flash, a shorter zoom rocker, a smaller shutter */
+    body:not(.v) .side-r { right: calc(var(--pr) + 12px); gap: 10px; }
+    body:not(.v) .side-tools { gap: 8px; margin-bottom: 0; }
+    body:not(.v) .side-tools .tg { width: 32px; height: 32px; }
+    body:not(.v) .side-tools .tg svg { width: 15px; height: 15px; }
+    body:not(.v) .side-tools .tg::after { content: none; }
+    body:not(.v) .side-r .arrow-pair { gap: 6px; padding: 5px; }
+    body:not(.v) .side-r .arrow-btn { width: 32px; height: 32px; }
+    body:not(.v) #shutterH { width: 58px; height: 58px; }
+    /* middle: 16px either side of the divider */
+    body:not(.v) .dock { right: calc(var(--pr) + 12px + 106px + 32px); }
+    body:not(.v) .dock::after { right: -16px; }
+    body:not(.v) .dock .side-l { column-gap: 24px; row-gap: 22px; }
+    /* left: one low bar under the camera: settings (icon only) | colour | Install */
+    body:not(.v) .dock .toggles { gap: 6px; }
+    body:not(.v) .dock .toggles .tg { width: 32px; height: 32px; }
+    body:not(.v) .dock .toggles .tg svg { width: 15px; height: 15px; }
+    body:not(.v) .dock .toggles .tg::after { content: none; }
+    body:not(.v) .dock-row {
+      top: calc(var(--camtop) + var(--camh) + 16px);
+      left: calc(-12px - var(--camw) + 4 * 32px + 3 * 6px + 12px);
+      height: 32px;
+      align-items: center;
+      gap: 12px;
+    }
+    body:not(.v) .dock-row::before { content: ''; width: 1px; height: 20px; background: rgba(255, 255, 255, 0.12); }
+    /* colours: just the current one; tap it to open the rest sideways */
+    body:not(.v) .colorways { --collapse: 1; gap: 8px; }
+    body:not(.v) .swatch { width: 20px; height: 20px; }
+    body:not(.v) .colorways:not(.open) .swatch:not([aria-checked='true']) { display: none; }
+    body:not(.v) .colorways.open .swatch { animation: swatch-in 0.18s ease-out both; }
+    body:not(.v) .dock-row:has(.colorways.open) .install-wrap { display: none; }
+    body:not(.v) #installBtn { height: 28px; padding: 0 12px; font-size: 12px; }
+  }
+}
+@keyframes swatch-in { from { opacity: 0; transform: translateX(-6px); } }

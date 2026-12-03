@@ -103,6 +103,11 @@ CNAME           custom domain for GitHub Pages
   (3 × 2) and the two mode pills with short names (Horizontal, Film). Right: Flip and
   Flash side by side above the zoom rocker, then the Photo | Video switch and the shutter. Nothing moves when you switch between
   the rear and selfie cameras.
+  On short screens (≤ 430 px tall, e.g. iPhone mini sideways, either way the camera is shown) it
+  goes compact: Flip and Flash are 32 px icons, the zoom rocker and shutter are smaller, the
+  settings become one low icon-only bar under the camera with the colour and Install beside them,
+  and only the current colour shows: tap it to open the others sideways, pick one to close.
+- Option buttons that are on get a dark amber tint (warm ring and icon) instead of a white fill.
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
 ## Deploy on GitHub Pages (retro.sagunpradhan.com.np)

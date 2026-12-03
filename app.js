@@ -1899,9 +1899,18 @@
       if (!state.muted) soundBlip(2400);
       buzz(8);
     });
+    // On compact screens only the current colour shows: tap it to open the others, pick one to close.
+    const ways = document.querySelector('.colorways');
+    const collapsed = () => getComputedStyle(ways).getPropertyValue('--collapse').trim() === '1';
     document.querySelectorAll('[data-set-color]').forEach((b) => {
-      b.addEventListener('click', () => { press(); setColor(b.dataset.setColor, true); });
+      b.addEventListener('click', () => {
+        press();
+        if (collapsed() && !ways.classList.contains('open')) { ways.classList.add('open'); return; }
+        ways.classList.remove('open');
+        setColor(b.dataset.setColor, true);
+      });
     });
+    document.addEventListener('pointerdown', (e) => { if (ways.classList.contains('open') && !ways.contains(e.target)) ways.classList.remove('open'); });
 
     el.rollBtn.addEventListener('click', togglePlay);
     el.rollBtn2.addEventListener('click', togglePlay);
