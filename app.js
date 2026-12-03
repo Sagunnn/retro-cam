@@ -99,6 +99,13 @@
   const FRAMES = ['none', 'film', 'instant', 'round'];
   const FRAME_LABEL = { none: 'NO FRAME', film: 'FILM', instant: 'INSTANT', round: 'ROUND' };
   const FRAME_NAME = { none: 'No frame', film: 'Film frame', instant: 'Instant frame', round: 'Round frame' };
+  const FRAME_SHORT = { none: 'No frame', film: 'Film', instant: 'Instant', round: 'Round' };
+  // mode pills: full name, plus a short one for the narrow horizontal panel
+  function setPill(b, long, short) {
+    if (b.dataset.pill === long) return;
+    b.dataset.pill = long;
+    b.innerHTML = `<span class="nm-l">${long}</span><span class="nm-s">${short}</span>`;
+  }
 
   const state = {
     color: COLOR_NAMES[store.get('color', 'yellow')] ? store.get('color', 'yellow') : 'yellow',
@@ -757,7 +764,7 @@
     document.querySelectorAll('.layout-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(vertical));
       b.setAttribute('aria-label', vertical ? 'Vertical layout (tap for horizontal)' : 'Horizontal layout (tap for vertical)');
-      if (b.classList.contains('name-tg')) b.textContent = vertical ? 'Vertical mode' : 'Horizontal mode';
+      if (b.classList.contains('name-tg')) setPill(b, vertical ? 'Vertical mode' : 'Horizontal mode', vertical ? 'Vertical' : 'Horizontal');
     });
   }
   // full-screen camera: the LCD itself moves into the big view (and renders at twice the size)
@@ -1714,6 +1721,7 @@
     document.body.classList.toggle('rec', state.recording);
     document.querySelectorAll('.lens-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(state.lensOnly));
+      b.disabled = !selfie; // only the selfie camera has a Lens view: dimmed with the rear camera
       b.setAttribute('aria-label', state.lensOnly ? 'Lens view on (tap to see the screen)' : 'Lens view off (tap to see only the lens)');
     });
     $('rollBtn3').dataset.on = String(lcdShow.mode === 'play');
@@ -1724,14 +1732,14 @@
     el.modeBtn2.setAttribute('aria-pressed', String(video));
     $('fsMode').setAttribute('aria-pressed', String(video));
     $('modeName').setAttribute('aria-pressed', String(video));
-    $('modeName').textContent = video ? 'Video mode' : 'Camera mode';
+    setPill($('modeName'), video ? 'Video mode' : 'Camera mode', video ? 'Video' : 'Camera');
     $('modeName').setAttribute('aria-label', video ? 'Video mode (tap for camera)' : 'Camera mode (tap for video)');
     el.modeBtn2.setAttribute('aria-label', video ? 'Video mode on' : 'Video mode off');
     el.shutterBtn.setAttribute('aria-label', video ? (state.recording ? 'Stop recording' : 'Start recording') : 'Take photo');
     el.flashBtn.setAttribute('aria-pressed', String(state.flash));
     el.dateBtn.setAttribute('aria-pressed', String(state.date));
     el.frameBtn.setAttribute('aria-pressed', String(state.frame !== 'none'));
-    el.frameBtn.textContent = FRAME_NAME[state.frame];
+    setPill(el.frameBtn, FRAME_NAME[state.frame], FRAME_SHORT[state.frame]);
     el.frameBtn.setAttribute('aria-label', `${FRAME_NAME[state.frame]} (tap to change)`);
     el.muteBtn.setAttribute('aria-pressed', String(state.muted));
     el.muteBtn.setAttribute('aria-label', state.muted ? 'Sound off' : 'Sound on');

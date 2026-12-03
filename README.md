@@ -94,11 +94,12 @@ CNAME           custom domain for GitHub Pages
   (turns red in video mode) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
   Colour dots are on their own row underneath (horizontal: bottom-left corner, under the camera,
-  with Install). In horizontal mode every other option (Play, Wide, Full, Camera, Dispo, Lens, the
-  toggles and the named buttons) sits in one fixed panel
-  between the camera and the capture column, so nothing moves when the camera moves for selfies;
-  flip camera sits above the right-hand arrows. Lens keeps its place in both layouts (empty with
-  the rear camera).
+  with Install). In horizontal mode the options sit in a fixed panel in three tiers (Play / Wide /
+  Full / Camera / Dispo / Lens, then the flat quick toggles, then the three mode pills with short
+  names: Horizontal, Camera, Film), top level with the camera, with a hairline before the shutter
+  column. Lens is dimmed with the rear camera. The panel sits
+  between the camera and the capture column and never moves; flip camera sits above the right-hand
+  arrows. Lens keeps its place in both layouts (dimmed with the rear camera).
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
 ## Deploy on GitHub Pages (retro.sagunpradhan.com.np)

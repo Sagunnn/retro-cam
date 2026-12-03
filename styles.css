@@ -755,32 +755,50 @@ body:not(.v) .dock { margin-top: auto; }
    top-left corner, so the camera sits in the corner with its viewfinder over the real lens. */
 @media (pointer: coarse) {
   body:not(.v) .cam-slot { align-self: flex-start; margin: 4px 0 auto; }
-  /* Every option sits in one fixed panel between the camera's column and the capture column,
-     clear of the camera in the top-left corner. */
+  /* Options panel between the camera's column and the capture column, in three tiers:
+     1 view/mode buttons (3×2), 2 quick toggles, 3 mode pills. Its top lines up with the camera's
+     top; the colour row (bottom-left, under the camera) lines up with its bottom. */
   body:not(.v) .dock {
     position: absolute;
     z-index: 4;
-    top: calc(var(--pt) + 6px);
-    bottom: calc(var(--pb) + 6px);
+    top: calc(var(--pt) + 14px + 0.026 * var(--camw)); /* = the camera's top edge */
     left: calc(var(--pl) + 24px + var(--camw));
-    right: calc(var(--pr) + 108px);
+    right: calc(var(--pr) + 8px + 78px + 24px);        /* 24px clear of the shutter column */
     margin: 0;
-    justify-content: center;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: 20px;
   }
+  /* hairline between the settings and the physical controls */
+  body:not(.v) .dock::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -12px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  body:not(.v) .side-r { right: calc(var(--pr) + 8px); }
+  /* tier 1 */
   body:not(.v) .dock .side-l {
     position: static;
     display: grid;
-    grid-template-columns: repeat(3, 42px);
-    column-gap: 24px;
+    grid-template-columns: repeat(3, 40px);
+    column-gap: 28px;
     row-gap: 26px;
-    margin-bottom: 16px; /* captions */
+    margin-bottom: 18px; /* captions */
   }
-  body:not(.v) .side-l .big-mode { width: 42px; height: 42px; }
-  body:not(.v) .dock .toggles { gap: 6px; margin-bottom: 12px; }
-  body:not(.v) .name-row { flex-wrap: wrap; row-gap: 6px; }
-  body:not(.v) .name-tg { height: 32px; padding: 0 11px; font-size: 12px; }
-  /* colours (+ Install): bottom-left corner, under the camera */
+  body:not(.v) .side-l .big-mode { width: 40px; height: 40px; }
+  /* tier 2 */
+  body:not(.v) .dock .toggles { gap: 10px; margin-bottom: 16px; }
+  body:not(.v) .dock .toggles .tg { width: 36px; height: 36px; }
+  body:not(.v) .dock .toggles .tg svg { width: 17px; height: 17px; }
+  /* tier 3: one row of three, short names */
+  body:not(.v) .name-row { width: 100%; gap: 6px; }
+  body:not(.v) .name-tg { height: 30px; padding: 0 4px; font-size: 11px; }
+  body:not(.v) .name-tg .nm-l { display: none; }
+  body:not(.v) .name-tg .nm-s { display: inline; }
+  /* colours (+ Install): bottom-left corner, under the camera, level with the bottom of tier 3 */
   body:not(.v) .dock-row {
     position: absolute;
     bottom: 0;
@@ -831,9 +849,9 @@ body.v .below {
   top: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%);
-  font: 700 11px/1 var(--sans);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
+  font: 500 11px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: #9ca3af;
   white-space: nowrap;
 }
 /* horizontal layout: controls beside the camera */
@@ -884,8 +902,8 @@ body:not(.v) .side { display: flex; }
 .lens-btn { display: none !important; }
 body.selfie .lens-btn { display: grid !important; }
 /* in the option layouts its slot is always kept, so nothing shifts when the selfie camera comes on */
-.below .lens-btn, .side-l .lens-btn { display: grid !important; visibility: hidden; }
-body.selfie .below .lens-btn, body.selfie .side-l .lens-btn { visibility: visible; }
+.below .lens-btn, .side-l .lens-btn { display: grid !important; }
+.lens-btn:disabled { opacity: 0.3; cursor: default; }
 .lens-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .big-mode.lens-btn[aria-pressed='true'] { color: #ffd23a; }
 
@@ -1083,6 +1101,7 @@ body:not(.v) .dock .v-only { display: none; }
 .big-mode svg.fill { fill: currentColor; stroke: none; width: 44%; height: 44%; margin-left: 3px; }
 .big-mode[data-on='true'] { color: #ffd23a; }
 .big-mode[aria-pressed='true'] { color: #ff5a4a; }
+.big-mode[aria-pressed='true']::after { color: #fff; }
 .big-mode:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
 .big-mode::after {
   /* caption under the button */
@@ -1091,9 +1110,9 @@ body:not(.v) .dock .v-only { display: none; }
   top: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%);
-  font: 700 11px/1 var(--sans);
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
+  font: 500 11px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: #9ca3af;
   white-space: nowrap;
 }
 
@@ -1105,8 +1124,11 @@ body:not(.v) .dock .v-only { display: none; }
   gap: 14px;
   max-width: 100%;
 }
-.name-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
-.name-tg { font-size: 13px; }
+/* the three mode pills: one row of equal thirds */
+.name-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body.v .name-row { width: min(351px, 100cqw - 24px); }
+.name-tg { justify-content: center; min-width: 0; padding: 0 4px; font-size: 13px; overflow: hidden; }
+.name-tg .nm-s { display: none; }
 #modeName[aria-pressed='true'] { color: #ff6b5e; } /* video: red like the REC light */
 .dock-row { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .toggles { display: flex; gap: 6px; }
@@ -1117,8 +1139,8 @@ body:not(.v) .dock .v-only { display: none; }
   display: grid;
   place-items: center;
   color: var(--ink);
-  background: var(--card);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); /* flat: no depth, so they don't compete with the main buttons */
   transition: transform 0.08s, background 0.15s, color 0.15s;
 }
 .tg:active { transform: scale(0.93); }
@@ -1132,13 +1154,13 @@ body:not(.v) .dock .v-only { display: none; }
   top: calc(100% + 5px);
   left: 50%;
   transform: translateX(-50%);
-  font: 700 10px/1 var(--sans);
+  font: 500 11px/1 var(--sans);
   letter-spacing: 0.02em;
-  color: var(--ink-soft);
+  color: #9ca3af;
   white-space: nowrap;
   pointer-events: none;
 }
-.toggles .tg[aria-pressed='true']::after { color: var(--ink); }
+.toggles .tg[aria-pressed='true']::after { color: #fff; }
 .toggles { margin-bottom: 14px; gap: 12px; }
 .tg-text span { font: 800 12px/1 var(--mono); letter-spacing: 0.02em; }
 #flashBtn[aria-pressed='true'] { color: #ffd23a; }
