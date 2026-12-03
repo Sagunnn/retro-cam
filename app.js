@@ -2049,6 +2049,7 @@
     setColor(state.color, false);
     updateHud();
     bind();
+    setFullCam(true); // opens in full-screen camera mode; its exit button shows the whole camera
     initBattery();
     initInstall();
     syncRoll();

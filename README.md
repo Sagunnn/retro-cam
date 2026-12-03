@@ -67,7 +67,8 @@ CNAME           custom domain for GitHub Pages
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
   Shots taken with Dispo off are unaffected. Turning it on explains this on the camera's screen
   (tap the message to close it).
-- **Camera** (next to Full): full-screen camera mode. The live picture fills the screen on the left
+- **Camera** (next to Full): full-screen camera mode. The app opens in this mode; the exit button
+  (top-right corner) shows the whole camera with all the options, and **Camera** brings it back. The live picture fills the screen on the left
   (rendered at twice the size) with only Play, ▲ ▼ and a capture button on the right, plus a button
   to leave (top-right corner), small toggles for video mode, HQ / vintage, Wide / normal and (selfie)
   Lens, and the capture button far right, half way down, with flip camera above it and the

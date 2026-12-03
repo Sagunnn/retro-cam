@@ -732,6 +732,8 @@ body.fullcam.v .fs-view > .lcd { align-self: start; margin-top: 52px; } /* below
 .fs-exit.flip-btn svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* phone upright (vertical layout): controls along the bottom instead */
 body.v .fscam { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+/* camera problems (blocked, no HTTPS…) and their buttons stay on top of the full-screen camera */
+body.fullcam .note { z-index: 50; }
 
 /* upright: capture in the middle (flip above, layout below), toggles + Play left, arrows right */
 body.v .fs-side {
