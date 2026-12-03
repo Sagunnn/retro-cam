@@ -790,7 +790,14 @@ body:not(.v) .dock { margin-top: auto; }
   body:not(.v) .dock .toggles { gap: 4px; }
   body:not(.v) .name-row { flex-wrap: wrap; row-gap: 6px; }
   body:not(.v) .name-tg { height: 32px; padding: 0 11px; font-size: 12px; }
-  body:not(.v) .dock-row { gap: 12px; }
+  /* colours (+ Install): bottom-left corner, under the camera's column (clear of it at the top
+     for the rear camera and half way down for the selfie camera) */
+  body:not(.v) .dock-row {
+    position: absolute;
+    bottom: 0;
+    left: calc(-12px - var(--camw));
+    gap: 14px;
+  }
 }
 body.v .below {
   display: grid;
@@ -1108,8 +1115,9 @@ body:not(.v) .dock .v-only { display: none; }
   gap: 14px;
   max-width: 100%;
 }
-.name-row { display: flex; justify-content: center; gap: 8px; }
+.name-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
 .name-tg { font-size: 13px; }
+#modeName[aria-pressed='true'] { color: #ff6b5e; } /* video: red like the REC light */
 .dock-row { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .toggles { display: flex; gap: 6px; }
 .tg {

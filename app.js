@@ -1710,6 +1710,9 @@
     }
     el.modeBtn2.setAttribute('aria-pressed', String(video));
     $('fsMode').setAttribute('aria-pressed', String(video));
+    $('modeName').setAttribute('aria-pressed', String(video));
+    $('modeName').textContent = video ? 'Video mode' : 'Camera mode';
+    $('modeName').setAttribute('aria-label', video ? 'Video mode (tap for camera)' : 'Camera mode (tap for video)');
     el.modeBtn2.setAttribute('aria-label', video ? 'Video mode on' : 'Video mode off');
     el.shutterBtn.setAttribute('aria-label', video ? (state.recording ? 'Stop recording' : 'Start recording') : 'Take photo');
     el.flashBtn.setAttribute('aria-pressed', String(state.flash));
@@ -1940,6 +1943,7 @@
     }));
     $('fsMode').addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
     el.modeBtn2.addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
+    $('modeName').addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
 
     el.retryBtn.addEventListener('click', () => { press(); startCamera(); });
     el.nativeInput.addEventListener('change', () => shootFromFile(el.nativeInput.files && el.nativeInput.files[0]));

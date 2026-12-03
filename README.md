@@ -89,10 +89,12 @@ CNAME           custom domain for GitHub Pages
   (the largest 4:3 crop, up to 4032×3024), the chosen look's colours without grain or JPEG crunch, saved at high quality.
   Video goes to 960×720. Off by default.
 - Option row: sound, flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, two
-  named buttons: **Vertical mode** / **Horizontal mode** (tap to switch) and
+  named buttons: **Vertical mode** / **Horizontal mode** (tap to switch), **Camera mode** / **Video mode**
+  (turns red in video mode) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
-  Colour dots are on their own row underneath. In horizontal mode every option (Play, Wide, Full,
-  Camera, Dispo, Lens, the toggles, the named buttons and the colours) sits in one fixed panel
+  Colour dots are on their own row underneath (horizontal: bottom-left corner, under the camera,
+  with Install). In horizontal mode every other option (Play, Wide, Full, Camera, Dispo, Lens, the
+  toggles and the named buttons) sits in one fixed panel
   between the camera and the capture column, so nothing moves when the camera moves for selfies;
   flip camera sits above the right-hand arrows. Lens keeps its place in both layouts (empty with
   the rear camera).
