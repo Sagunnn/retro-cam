@@ -754,7 +754,22 @@ body:not(.v) .dock { margin-top: auto; }
 /* Horizontal on a phone (held top-to-the-left): the iPhone's rear lens is ~12 mm in from that
    top-left corner, so the camera sits in the corner with its viewfinder over the real lens. */
 @media (pointer: coarse) {
-  body:not(.v) .cam-slot { align-self: flex-start; margin: 4px 0 auto; }
+  /* Three columns on one centre line (the middle of the safe area): the camera + the settings under
+     it on the left, the shooting panel in the middle, the shutter column on the right.
+     --lefth: height of the left column (camera, 16px, settings row + captions, 14px, colours). */
+  body:not(.v) .stage {
+    --camh: calc(var(--camw) * 24.5 / 58);
+    --lefth: calc(var(--camh) + 16px + 34px + 16px + 14px + 34px);
+    --camtop: calc((100cqh - var(--pt) - var(--pb) - var(--lefth)) / 2); /* from the safe top */
+  }
+  body:not(.v) .cam-slot {
+    position: absolute;
+    left: calc(var(--pl) + 12px);
+    top: calc(var(--pt) + var(--camtop));
+    margin: 0;
+  }
+  body:not(.v) .cam-slot .camera { margin-top: 0; }
+  body:not(.v) .side-r { top: calc(var(--pt) + (100cqh - var(--pt) - var(--pb)) / 2); }
   /* Horizontal on a phone, three zones:
      left   - the camera, then the set-and-forget settings (Sound, Date, Vintage/HQ, Save), then
               the colours + Install, all lined up with the camera's left edge;
@@ -762,13 +777,11 @@ body:not(.v) .dock { margin-top: auto; }
               mode pills, centred top to bottom;
      right  - flip + flash, the zoom rocker and the shutter. */
   body:not(.v) .dock {
-    --camh: calc(var(--camw) * 24.5 / 58);
-    --camtop: calc(14px + 0.026 * var(--camw));      /* camera's top edge, from the top padding */
     position: absolute;
     z-index: 4;
     top: var(--pt);
     bottom: var(--pb);
-    left: calc(var(--pl) + 24px + var(--camw));
+    left: calc(var(--pl) + 12px + var(--camw) + 20px); /* 20px clear of the camera */
     right: calc(var(--pr) + 8px + 106px + 24px);       /* 24px clear of the shutter column (Photo | Video: 106px) */
     margin: 0;
     justify-content: center;
@@ -803,7 +816,7 @@ body:not(.v) .dock { margin-top: auto; }
   body:not(.v) .dock .toggles {
     position: absolute;
     top: calc(var(--camtop) + var(--camh) + 16px);
-    left: calc(-12px - var(--camw));
+    left: calc(-20px - var(--camw));
     gap: 12px;
     margin: 0;
   }
@@ -815,7 +828,7 @@ body:not(.v) .dock { margin-top: auto; }
   body:not(.v) .dock-row {
     position: absolute;
     top: calc(var(--camtop) + var(--camh) + 16px + 34px + 16px + 14px);
-    left: calc(-12px - var(--camw));
+    left: calc(-20px - var(--camw));
     gap: 14px;
   }
   /* flip + flash side by side above the zoom rocker, with captions */
@@ -1512,6 +1525,7 @@ body:not(.v) .side-tools .tg::after { content: none; }
 @media (pointer: coarse) {
   @container (max-height: 430px) {
     /* right column: icon-only flip + flash, a shorter zoom rocker, a smaller shutter */
+    body:not(.v) .stage { --lefth: calc(var(--camh) + 16px + 32px); } /* camera + one low bar */
     body:not(.v) .side-r { right: calc(var(--pr) + 12px); gap: 10px; }
     body:not(.v) .side-tools { gap: 8px; margin-bottom: 0; }
     body:not(.v) .side-tools .tg { width: 32px; height: 32px; }
@@ -1531,7 +1545,7 @@ body:not(.v) .side-tools .tg::after { content: none; }
     body:not(.v) .dock .toggles .tg::after { content: none; }
     body:not(.v) .dock-row {
       top: calc(var(--camtop) + var(--camh) + 16px);
-      left: calc(-12px - var(--camw) + 4 * 32px + 3 * 6px + 12px);
+      left: calc(-20px - var(--camw) + 4 * 32px + 3 * 6px + 12px);
       height: 32px;
       align-items: center;
       gap: 12px;

@@ -97,7 +97,8 @@ CNAME           custom domain for GitHub Pages
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
   Colour dots are on their own row underneath. Lens keeps its place in both layouts (dimmed with
   the rear camera).
-- **Horizontal on a phone** has three zones. Left: the camera, then a small row of set-and-forget
+- **Horizontal on a phone** has three zones, all centred on the same line (the middle of the
+  screen), with 20 px between the camera and the middle panel. Left: the camera, then a small row of set-and-forget
   settings (Sound, Date, Vintage/HQ, Save) lined up with its left edge, then the colours + Install.
   Middle: the shooting panel, centred top to bottom: Play / Wide / Full / Big view / Dispo / Lens
   (3 × 2) and the two mode pills with short names (Horizontal, Film). Right: Flip and
