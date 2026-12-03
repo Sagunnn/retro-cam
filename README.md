@@ -58,8 +58,8 @@ CNAME           custom domain for GitHub Pages
   together. Press ▶ or the shutter to go back to shooting.
 - **Video:** the small button with the red dot on the top edge (the camera button below it when
   upright) switches between photo and video.
-  In video mode the shutter starts and stops recording (lo-fi 640×320, 24 fps, with sound, up to
-  60 s, 30 fps). Video gets the same look and date stamp.
+  In video mode the shutter starts and stops recording (lo-fi 640×320, 30 fps, with sound, up to
+  60 s). Video gets the same look and date stamp.
 - **Dispo** (disposable mode): shoot like a disposable camera. You see through the viewfinder and
   hear the click, but each shot stays "DEVELOPING" (with a countdown) for 5 minutes in playback, the
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
