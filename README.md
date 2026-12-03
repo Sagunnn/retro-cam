@@ -7,7 +7,8 @@ date stamp, frames, and a film roll that stays on the device.
 Photos are developed like a cheap 2000s camera: the picture is processed at ~0.5 MP
 (colour, haze, grain), sharpened and JPEG-compressed in the camera, then enlarged to
 1.6 MP. By default it's wrapped in a film border (sprocket holes, frame numbers, and the
-date in the bottom band), so the saved file is 1570 × 1420.
+date in the bottom band) drawn inside the picture, so the saved file stays 1440 × 1080
+with a 4:3 photo in the middle.
 
 Live at **https://retro.sagunpradhan.com.np**
 
@@ -47,7 +48,7 @@ CNAME           custom domain for GitHub Pages
 - **▲ / ▼** change the look: Y2K (default: bright, slightly cool, gently faded), Airy, Warm, Film,
   CCD, Vivid, Teal, Pink, B&W, Sepia. You can also swipe across the screen. Extra ▲ ▼
   and Play buttons sit next to the camera: horizontal = arrows above the right-edge capture button
-  and Play on the left; vertical = Play, Capture and Video in one row, with the arrows stacked above Video.
+  and Play in the options panel; vertical = Play, Capture and Video in one row, with the arrows stacked above Video.
 - **Save** (download arrow in the row of toggles) opens the film roll: tick the shots you want, then
   **Save to Photos** (share sheet → *Save Images*). Select all / Delete are there too.
 - **▶ Playback:** shows your newest shot on the camera's screen; **▼** goes to older shots, **▲** to
@@ -88,10 +89,13 @@ CNAME           custom domain for GitHub Pages
   (the largest 4:3 crop, up to 4032×3024), the chosen look's colours without grain or JPEG crunch, saved at high quality.
   Video goes to 960×720. Off by default.
 - Option row: sound, flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, two
-  named buttons: **Vertical mode** / **Horizontal mode** (vertical layout only; tap to switch) and
-  the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**. In
-  horizontal mode flip camera sits above the right-hand arrows and the layout toggle below the
-  right-edge capture button. Colour dots are on their own row underneath.
+  named buttons: **Vertical mode** / **Horizontal mode** (tap to switch) and
+  the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
+  Colour dots are on their own row underneath. In horizontal mode every option (Play, Wide, Full,
+  Camera, Dispo, Lens, the toggles, the named buttons and the colours) sits in one fixed panel
+  between the camera and the capture column, so nothing moves when the camera moves for selfies;
+  flip camera sits above the right-hand arrows. Lens keeps its place in both layouts (empty with
+  the rear camera).
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
 ## Deploy on GitHub Pages (retro.sagunpradhan.com.np)

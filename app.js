@@ -449,12 +449,13 @@
     ctx.closePath();
   }
 
-  /* ----- film border: built AROUND the photo, date printed in the bottom band */
+  /* ----- film border: drawn INSIDE the 4:3 file (so it stays 1440×1080), date in the bottom band.
+     The picture window is 4:3 too: side margins are 4/3 of the top/bottom bands. */
   function filmBorder(photo, frameNo, date) {
-    const pw = photo.width, ph = photo.height;
-    const side = Math.round(pw * 0.045);
-    const band = Math.round(pw * 0.118);
-    const W = pw + side * 2, H = ph + band * 2;
+    const W = photo.width, H = photo.height;
+    const band = Math.round(H * 0.11);
+    const side = Math.round((band * 4) / 3);
+    const pw = W - side * 2, ph = H - band * 2;
     const c = makeCanvas(W, H);
     const ctx = c.getContext('2d');
     // base: dark brown film base, slightly uneven
@@ -469,7 +470,9 @@
     ctx.beginPath();
     roundRect(ctx, side, band, pw, ph, pw * 0.012);
     ctx.clip();
-    ctx.drawImage(photo, side, band);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(photo, side, band, pw, ph);
     ctx.restore();
     // sprocket holes: dark, in a row next to the picture
     const hw = W * 0.046, hh = band * 0.44, step = W / 14;

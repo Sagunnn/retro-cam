@@ -82,6 +82,8 @@ svg { display: block; }
   overflow: hidden;
   background: var(--page);
   container-type: size;
+  /* the camera's width (life-size on phones), shared so the horizontal options panel can sit beside it */
+  --camw: min(calc(58 * var(--mm, 100px)), 100cqw - var(--pl) - var(--pr) - 236px, (100cqh - var(--pt) - var(--pb) - 92px) * 2.2, 980px);
   --pl: var(--safe-l);
   --pr: var(--safe-r);
   --pt: var(--safe-t);
@@ -117,7 +119,7 @@ body.flip .app {
   position: relative;
   /* Life-size on phones: the real camera's back is 58 × 24.5 mm. (--mm is set from the phone's
      screen density; on computers it's unset and the camera fills the window instead.) */
-  width: min(calc(58 * var(--mm, 100px)), 100cqw - var(--pl) - var(--pr) - 236px, (100cqh - var(--pt) - var(--pb) - 92px) * 2.2, 980px);
+  width: var(--camw);
   margin-top: 2.6%;
   container-type: inline-size;
   --u: 1cqw; /* body unit: 1% of the body's long side */
@@ -763,8 +765,32 @@ body:not(.v) .dock { margin-top: auto; }
     margin: 0;
   }
   body:not(.v).selfie .camera { margin-top: 0; }
-  /* Play / Lens / Wide move up into the free corner above it */
-  body:not(.v).selfie .side-l { top: calc(var(--pt) + 14px); bottom: auto; }
+  /* Every option sits in one fixed panel between the camera's column and the capture column,
+     so nothing moves when the camera does (rear: top-left corner; selfie: left, half way down). */
+  body:not(.v) .dock {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--pt) + 6px);
+    bottom: calc(var(--pb) + 6px);
+    left: calc(var(--pl) + 24px + var(--camw));
+    right: calc(var(--pr) + 108px);
+    margin: 0;
+    justify-content: center;
+    gap: 10px;
+  }
+  body:not(.v) .dock .side-l {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    column-gap: 24px;
+    row-gap: 26px;
+    margin-bottom: 16px; /* captions */
+  }
+  body:not(.v) .side-l .big-mode { width: 42px; height: 42px; }
+  body:not(.v) .dock .toggles { gap: 4px; }
+  body:not(.v) .name-row { flex-wrap: wrap; row-gap: 6px; }
+  body:not(.v) .name-tg { height: 32px; padding: 0 11px; font-size: 12px; }
+  body:not(.v) .dock-row { gap: 12px; }
 }
 body.v .below {
   display: grid;
@@ -826,7 +852,7 @@ body.v .below {
 body:not(.v) .side { display: flex; }
 .side-r { right: calc(var(--pr) + 22px); top: 50%; transform: translateY(-50%); }
 /* Play, Lens/Wide, Full, Camera: compact, and raised clear of the option rows below */
-.side-l { left: calc(var(--pl) + 22px); bottom: calc(var(--pb) + 126px); flex-direction: row-reverse; gap: 12px; }
+.side-l { left: calc(var(--pl) + 22px); bottom: calc(var(--pb) + 126px); flex-direction: row; gap: 12px; }
 .side-l .big-mode { width: 44px; height: 44px; }
 
 /* ▲ ▼ outside the camera (same job as the camera's own arrows) */
@@ -861,6 +887,9 @@ body:not(.v) .side { display: flex; }
 .big-mode.wide-btn[aria-pressed='true'] { color: #ffd23a; }
 .lens-btn { display: none !important; }
 body.selfie .lens-btn { display: grid !important; }
+/* in the option layouts its slot is always kept, so nothing shifts when the selfie camera comes on */
+.below .lens-btn, .side-l .lens-btn { display: grid !important; visibility: hidden; }
+body.selfie .below .lens-btn, body.selfie .side-l .lens-btn { visibility: visible; }
 .lens-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .big-mode.lens-btn[aria-pressed='true'] { color: #ffd23a; }
 
