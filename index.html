@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
-  <link rel="stylesheet" href="styles.css?v=3905a115c2">
+  <link rel="stylesheet" href="styles.css?v=3f641ab18d">
 </head>
 <body data-color="yellow">
 
@@ -58,6 +58,8 @@
               <button class="pb-chip pb-all" id="pbAll">All</button>
               <button class="pb-chip pb-save" id="pbSave">Save</button>
             </div>
+            <!-- short explanations shown on the camera's screen (e.g. what Dispo does) -->
+            <div class="lcd-info" id="lcdInfo" hidden><b id="lcdInfoTitle"></b><span id="lcdInfoBody"></span></div>
             <div class="lcd-state" id="lcdState" hidden><span id="stateTitle">ON</span></div>
             <div class="lcd-glass" aria-hidden="true"></div>
           </div>
@@ -138,15 +140,15 @@
           <button class="tg" id="dateBtn" aria-pressed="false" aria-label="Date stamp">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4m8-4v4"/></svg>
           </button>
-          <button class="tg" id="frameBtn" aria-pressed="false" aria-label="Frame">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><rect x="7" y="8" width="10" height="8"/></svg>
-          </button>
           <button class="tg tg-text hq-toggle" id="hqBtn" aria-pressed="false" aria-label="Vintage quality (tap for high quality)"><span>HQ</span></button>
           <button class="tg" id="saveRollBtn" aria-label="Save photos">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5"/><path d="M4.5 15.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5"/></svg>
           </button>
-          <button class="tg layout-btn v-only" aria-pressed="false" aria-label="Vertical layout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 9.5a8.5 8.5 0 0 1 2-4m15 9a8.5 8.5 0 0 1-2 4"/><path d="m3 6 2.5-.5L6 8m15 10-2.5.5L18 16"/></svg></button>
           <button class="tg flip-btn v-only" aria-label="Switch front / rear camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13.5a3 3 0 0 0 5.6 1.3m.4-3a3 3 0 0 0-5.6-1.3"/></svg></button>
+        </div>
+        <div class="name-row">
+          <button class="chip name-tg layout-btn v-only" aria-pressed="true">Vertical mode</button>
+          <button class="chip name-tg" id="frameBtn" aria-pressed="true">Film frame</button>
         </div>
         <div class="dock-row">
         <div class="colorways" role="radiogroup" aria-label="Body colour">
@@ -158,10 +160,6 @@
         </div>
         <div class="install-wrap">
           <button class="chip" id="installBtn" hidden aria-haspopup="dialog">Install</button>
-          <div class="ios-tip" id="iosTip" role="dialog" aria-label="Install on iPhone" hidden>
-            <span>Tap <b class="share-glyph" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg></b> Share in Safari (or under <b>•••</b>), then <b>Add to Home Screen</b>.</span>
-            <button class="tip-close" id="iosTipClose" aria-label="Close">✕</button>
-          </div>
         </div>
         </div>
       </div>
@@ -247,9 +245,39 @@
       </div>
     </div>
 
+    <!-- Add to Home Screen: step-by-step for this phone -->
+    <div class="sheet drawer-wrap" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+      <div class="drawer install-drawer">
+        <div class="drawer-head">
+          <div>
+            <h2 id="installTitle">Add to Home Screen</h2>
+            <p>Opens full screen, like an app, and works offline.</p>
+          </div>
+          <div class="drawer-actions"><button class="chip" id="installClose">Close</button></div>
+        </div>
+        <ol class="steps" data-os="ios">
+          <li>Open this page in <b>Safari</b>.</li>
+          <li>Tap the <b>Share</b> button <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg> in Safari's toolbar (on newer iOS it's under <b>•••</b>).</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>.</li>
+          <li>Tap <b>Add</b> in the top-right corner.</li>
+          <li>Open <b>Retro Cam</b> from your Home Screen and allow the camera.</li>
+        </ol>
+        <ol class="steps" data-os="android" hidden>
+          <li>Tap the <b>⋮</b> menu in Chrome (top right).</li>
+          <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+          <li>Tap <b>Install</b>.</li>
+          <li>Open <b>Retro Cam</b> from your home screen and allow the camera.</li>
+        </ol>
+        <ol class="steps" data-os="desktop" hidden>
+          <li>Click the <b>install</b> icon at the right end of the address bar (Chrome, Edge, Brave), or open the browser menu and choose <b>Install Retro Cam</b>.</li>
+          <li>Click <b>Install</b>.</li>
+        </ol>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="app.js?v=3917d22c1b" defer></script>
+  <script src="app.js?v=9372ecaf21" defer></script>
 </body>
 </html>

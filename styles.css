@@ -333,6 +333,23 @@ body[data-color='clear'] .shell {
 .pb-all { left: 3%; }
 .pb-save { right: 3%; background: var(--ink); color: var(--page); }
 .pb.review .pb-chip { display: none; }
+.lcd-info {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 6% 9%;
+  text-align: center;
+  background: rgba(4, 8, 6, 0.86);
+  color: #e9f7ee;
+  font: 600 max(10px, 4.2cqw)/1.35 var(--sans);
+  animation: fade 0.2s ease-out;
+}
+.lcd-info b { font: 800 1.15em/1 var(--mono); letter-spacing: 0.14em; color: #ffd23a; }
 
 /* Disposable mode: shots stay "developing" for 5 minutes */
 .pb-dev, .dev-card {
@@ -1056,6 +1073,8 @@ body:not(.v) .dock .v-only { display: none; }
   gap: 14px;
   max-width: 100%;
 }
+.name-row { display: flex; justify-content: center; gap: 8px; }
+.name-tg { font-size: 13px; }
 .dock-row { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .toggles { display: flex; gap: 6px; }
 .tg {
@@ -1254,6 +1273,36 @@ body:not(.v) .dock .v-only { display: none; }
   border-bottom: 7px solid transparent;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
 }
+.install-drawer { max-width: 520px; }
+.steps { margin: 4px 0 6px; padding-left: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 38px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 13px/1 var(--mono);
+  color: #111;
+  background: #ffd23a;
+}
+@media (max-height: 440px) {
+  .steps { gap: 5px; }
+  .steps li { font-size: 14px; line-height: 1.35; padding-left: 32px; }
+  .steps li::before { width: 22px; height: 22px; font-size: 12px; }
+}
+.steps .ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: #6fb1ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .roll-empty { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 14px 0 0; }
 .roll-bar {
   display: flex;

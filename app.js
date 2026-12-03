@@ -14,7 +14,7 @@
     flashBtn: $('flashBtn'), hqBtn: $('hqBtn'), dateBtn: $('dateBtn'), frameBtn: $('frameBtn'),
     shutterBtn: $('shutterBtn'), rollBtn: $('rollBtn'),
     filterPrev: $('filterPrev'), filterNext: $('filterNext'),
-    muteBtn: $('muteBtn'), installBtn: $('installBtn'), iosTip: $('iosTip'), iosTipClose: $('iosTipClose'),
+    muteBtn: $('muteBtn'), installBtn: $('installBtn'),
     screenFlash: $('screenFlash'),
     modeBtn: $('modeBtn'), rollBtn2: $('rollBtn2'), shutterV: $('shutterV'), shutterH: $('shutterH'), saveRollBtn: $('saveRollBtn'), modeBtn2: $('modeBtn2'),
     viewer: $('viewer'), viewerScreen: $('viewerScreen'), viewerTrack: $('viewerTrack'), viewerTag: $('viewerTag'),
@@ -96,6 +96,7 @@
 
   const FRAMES = ['none', 'film', 'instant', 'round'];
   const FRAME_LABEL = { none: 'NO FRAME', film: 'FILM', instant: 'INSTANT', round: 'ROUND' };
+  const FRAME_NAME = { none: 'No frame', film: 'Film frame', instant: 'Instant frame', round: 'Round frame' };
 
   const state = {
     color: COLOR_NAMES[store.get('color', 'yellow')] ? store.get('color', 'yellow') : 'yellow',
@@ -134,6 +135,17 @@
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms);
+  }
+
+  // A short explanation on the camera's own screen; tap it (or wait) to dismiss.
+  let infoTimer;
+  function lcdInfo(title, body, ms = 5000) {
+    const box = $('lcdInfo');
+    $('lcdInfoTitle').textContent = title;
+    $('lcdInfoBody').textContent = body;
+    box.hidden = false;
+    clearTimeout(infoTimer);
+    infoTimer = setTimeout(() => { box.hidden = true; }, ms);
   }
 
   let msgTimer;
@@ -729,6 +741,7 @@
     document.querySelectorAll('.layout-btn').forEach((b) => {
       b.setAttribute('aria-pressed', String(vertical));
       b.setAttribute('aria-label', vertical ? 'Vertical layout (tap for horizontal)' : 'Horizontal layout (tap for vertical)');
+      if (b.classList.contains('name-tg')) b.textContent = vertical ? 'Vertical mode' : 'Horizontal mode';
     });
   }
   // full-screen camera: the LCD itself moves into the big view (and renders at twice the size)
@@ -1698,6 +1711,8 @@
     el.flashBtn.setAttribute('aria-pressed', String(state.flash));
     el.dateBtn.setAttribute('aria-pressed', String(state.date));
     el.frameBtn.setAttribute('aria-pressed', String(state.frame !== 'none'));
+    el.frameBtn.textContent = FRAME_NAME[state.frame];
+    el.frameBtn.setAttribute('aria-label', `${FRAME_NAME[state.frame]} (tap to change)`);
     el.muteBtn.setAttribute('aria-pressed', String(state.muted));
     el.muteBtn.setAttribute('aria-label', state.muted ? 'Sound off' : 'Sound on');
   }
@@ -1752,25 +1767,26 @@
       el.installBtn.hidden = true;
       toast('Installed! Open Retro Cam from your home screen.');
     });
-    if (IS_IOS) el.installBtn.hidden = false;
+    el.installBtn.hidden = false; // always offered until the app is installed
+    const sheet = $('installSheet');
+    const os = IS_IOS ? 'ios' : /Android/i.test(UA) ? 'android' : 'desktop';
+    sheet.querySelectorAll('.steps').forEach((ol) => { ol.hidden = ol.dataset.os !== os; });
+    const closeSheet = () => { sheet.hidden = true; };
+    $('installClose').addEventListener('click', () => { press(); closeSheet(); });
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
     el.installBtn.addEventListener('click', async () => {
       press();
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        try {
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') el.installBtn.hidden = true;
-        } catch { /* ignore */ }
+      if (deferredPrompt) { // Chrome / Android: the browser's own install prompt
+        const ev = deferredPrompt;
         deferredPrompt = null;
-      } else if (IS_IOS) {
-        el.iosTip.hidden = !el.iosTip.hidden;
-      } else {
-        toast('Use your browser menu → “Install app” / “Add to Home screen”.', 3200);
+        try {
+          await ev.prompt();
+          const { outcome } = await ev.userChoice;
+          if (outcome === 'accepted') el.installBtn.hidden = true;
+          return;
+        } catch { /* browser refused its prompt: show the steps instead */ }
       }
-    });
-    el.iosTipClose.addEventListener('click', (e) => { e.stopPropagation(); el.iosTip.hidden = true; });
-    document.addEventListener('pointerdown', (e) => {
-      if (!el.iosTip.hidden && !el.iosTip.contains(e.target) && !el.installBtn.contains(e.target)) el.iosTip.hidden = true;
+      sheet.hidden = false; // step-by-step for this phone / browser
     });
   }
 
@@ -1796,7 +1812,11 @@
       state.disposable = !state.disposable;
       store.set('dispo', state.disposable);
       updateHud();
-      lcdMsg(state.disposable ? 'DISPOSABLE' : 'DIGITAL', 1100);
+      if (state.disposable) {
+        lcdInfo('DISPOSABLE', 'Like a film camera: each shot develops for 5 minutes before you can see it. It\u2019s saved to your roll straight away.', 6000);
+      } else {
+        lcdInfo('DIGITAL', 'Disposable mode off: new shots show right away again.', 2500);
+      }
     }));
     document.querySelectorAll('.wide-btn').forEach((b) => b.addEventListener('click', () => {
       press();
@@ -1923,6 +1943,8 @@
     // swipe the LCD to change filters
     let sx = null, sy = 0;
     el.lcd.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+    // tapping an explanation on the screen just closes it
+    $('lcdInfo').addEventListener('pointerup', (e) => { e.stopPropagation(); clearTimeout(infoTimer); $('lcdInfo').hidden = true; });
     el.lcd.addEventListener('pointerup', (e) => {
       if (sx === null) return;
       let dx = e.clientX - sx, dy = e.clientY - sy;
@@ -1954,7 +1976,7 @@
       }
       if (e.key === 'Escape') {
         if (!el.rollSheet.hidden) closeRoll();
-        else el.iosTip.hidden = true;
+        else $('installSheet').hidden = true;
         return;
       }
       // Volume keys / Bluetooth selfie remotes (most send "volume up"). Browsers that pass

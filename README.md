@@ -63,7 +63,8 @@ CNAME           custom domain for GitHub Pages
 - **Dispo** (disposable mode): shoot like a disposable camera. You see through the viewfinder and
   hear the click, but each shot stays "DEVELOPING" (with a countdown) for 5 minutes in playback, the
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
-  Shots taken with Dispo off are unaffected.
+  Shots taken with Dispo off are unaffected. Turning it on explains this on the camera's screen
+  (tap the message to close it).
 - **Camera** (next to Full): full-screen camera mode. The live picture fills the screen on the left
   (rendered at twice the size) with only Play, ▲ ▼ and a capture button on the right, plus a button
   to leave (top-right corner), small toggles for video mode, HQ / vintage, Wide / normal and (selfie)
@@ -85,10 +86,11 @@ CNAME           custom domain for GitHub Pages
 - **HQ** (in the option row) switches from the vintage look to high quality: full camera resolution
   (up to 3840×1920), the chosen look's colours without grain or JPEG crunch, saved at high quality.
   Video goes to 960×480. Off by default.
-- Option row: sound, flash, date stamp, frame (film border by default, then none / instant / round),
-  HQ, save, and in vertical mode layout + flip camera. In horizontal mode flip camera sits above the
-  right-hand arrows and the layout toggle below the right-edge capture button. Colour dots are on
-  their own row underneath.
+- Option row: sound, flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, two
+  named buttons: **Vertical mode** / **Horizontal mode** (vertical layout only; tap to switch) and
+  the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**. In
+  horizontal mode flip camera sits above the right-hand arrows and the layout toggle below the
+  right-edge capture button. Colour dots are on their own row underneath.
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
 ## Deploy on GitHub Pages (retro.sagunpradhan.com.np)
@@ -136,15 +138,17 @@ The live camera only works over **HTTPS** (or `localhost`), so a phone can't use
   Open the `https://…` address it prints on the phone.
 - On a computer, `http://localhost:8000` works directly.
 
-### Install on iPhone
+### Add to Home Screen
 
-Open the site in **Safari**, then tap **Share → Add to Home Screen** (the app's **Install**
-button shows this hint too). It then opens full screen with no browser bars. Safari asks for
-camera permission the first time.
+The **Install** button (next to the colour dots, shown until the app is installed) uses the
+browser's own install prompt where there is one (Android Chrome, desktop Chrome/Edge). Otherwise
+it opens step-by-step instructions for the phone you're on:
 
-### Install on Android
-
-Chrome shows **Install** in the row under the camera (or use ⋮ → *Install app*).
+- **iPhone (Safari):** tap **Share** (in the toolbar, or under ••• on newer iOS) → **Add to Home
+  Screen** → **Add**, then open Retro Cam from the Home Screen. It opens full screen with no
+  browser bars; Safari asks for camera permission the first time.
+- **Android (Chrome):** ⋮ → **Install app** (or *Add to Home screen*) → **Install**.
+- **Computer:** the install icon at the right of the address bar, then **Install**.
 
 ## Offline
 
