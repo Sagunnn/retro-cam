@@ -16,7 +16,7 @@
     filterPrev: $('filterPrev'), filterNext: $('filterNext'),
     muteBtn: $('muteBtn'), installBtn: $('installBtn'),
     screenFlash: $('screenFlash'),
-    modeBtn: $('modeBtn'), rollBtn2: $('rollBtn2'), shutterV: $('shutterV'), shutterH: $('shutterH'), saveRollBtn: $('saveRollBtn'), modeBtn2: $('modeBtn2'),
+    modeBtn: $('modeBtn'), rollBtn2: $('rollBtn2'), shutterV: $('shutterV'), shutterH: $('shutterH'), saveRollBtn: $('saveRollBtn'),
     viewer: $('viewer'), viewerScreen: $('viewerScreen'), viewerTrack: $('viewerTrack'), viewerTag: $('viewerTag'),
     viewerClose: $('viewerClose'), viewerSave: $('viewerSave'),
     pb: $('pb'), pbImg: $('pbImg'), pbVid: $('pbVid'), pbTag: $('pbTag'), pbAll: $('pbAll'), pbSave: $('pbSave'), hudRec: $('hudRec'), hudRecText: $('hudRecText'), led: $('led'),
@@ -1729,12 +1729,10 @@
       b.classList.toggle('recording', state.recording);
       b.setAttribute('aria-label', video ? (state.recording ? 'Stop recording' : 'Start recording') : 'Take photo');
     }
-    el.modeBtn2.setAttribute('aria-pressed', String(video));
     $('fsMode').setAttribute('aria-pressed', String(video));
-    $('modeName').setAttribute('aria-pressed', String(video));
-    setPill($('modeName'), video ? 'Video mode' : 'Camera mode', video ? 'Video' : 'Camera');
-    $('modeName').setAttribute('aria-label', video ? 'Video mode (tap for camera)' : 'Camera mode (tap for video)');
-    el.modeBtn2.setAttribute('aria-label', video ? 'Video mode on' : 'Video mode off');
+    // Photo | Video switches, and the extra shutters' video look (ring + red dot)
+    document.querySelectorAll('.pv-switch button').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.mode === 'video') === video)));
+    document.body.classList.toggle('video-mode', video);
     el.shutterBtn.setAttribute('aria-label', video ? (state.recording ? 'Stop recording' : 'Start recording') : 'Take photo');
     document.querySelectorAll('.flash-btn').forEach((b) => b.setAttribute('aria-pressed', String(state.flash)));
     el.dateBtn.setAttribute('aria-pressed', String(state.date));
@@ -1964,8 +1962,10 @@
       lcdMsg(v ? 'VERTICAL' : 'HORIZONTAL');
     }));
     $('fsMode').addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
-    el.modeBtn2.addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
-    $('modeName').addEventListener('click', () => { press(); setMode(state.mode === 'video' ? 'photo' : 'video'); });
+    document.querySelectorAll('.pv-switch button').forEach((b) => b.addEventListener('click', () => {
+      press();
+      if (state.mode !== b.dataset.mode) setMode(b.dataset.mode);
+    }));
 
     el.retryBtn.addEventListener('click', () => { press(); startCamera(); });
     el.nativeInput.addEventListener('change', () => shootFromFile(el.nativeInput.files && el.nativeInput.files[0]));

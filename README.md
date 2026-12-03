@@ -32,7 +32,7 @@ CNAME           custom domain for GitHub Pages
   On a computer it fills the window instead.
 - **Two layouts**, switched with the layout button in the row of toggles:
   - **Vertical** (default when the phone is upright): the camera across the screen, with **Play** and
-    **Video** buttons underneath.
+    the **Photo | Video** switch and Capture underneath.
   - **Horizontal**: with the phone upright the whole camera is flipped 90°, so you hold the phone
     sideways (top to the left) like the real camera; the live picture turns with it. With the phone
     actually sideways (rotation lock off) it's simply the horizontal camera.
@@ -48,7 +48,8 @@ CNAME           custom domain for GitHub Pages
 - **▲ / ▼** change the look: Y2K (default: bright, slightly cool, gently faded), Airy, Warm, Film,
   CCD, Vivid, Teal, Pink, B&W, Sepia. You can also swipe across the screen. Extra ▲ ▼
   and Play buttons sit next to the camera: horizontal = arrows above the right-edge capture button
-  and Play in the middle panel; vertical = Play, Capture and Video in one row, with the arrows stacked above Video.
+  and Play in the middle panel; vertical = Play, Capture and Wide in one row, with the **Photo | Video**
+  switch above Capture and the arrows stacked above Wide.
 - **Save** (download arrow in the row of toggles) opens the film roll: tick the shots you want, then
   **Save to Photos** (share sheet → *Save Images*). Select all / Delete are there too.
 - **▶ Playback:** shows your newest shot on the camera's screen; **▼** goes to older shots, **▲** to
@@ -58,8 +59,10 @@ CNAME           custom domain for GitHub Pages
   shot, **Save** or **Delete** the one you're on, **✕** zooms back down. Full works outside playback too (newest shot).
   **All** opens the film roll, where you tap shots to select several and save or delete them
   together. Press ▶ or the shutter to go back to shooting.
-- **Video:** the small button with the red dot on the top edge (the camera button below it when
-  upright) switches between photo and video.
+- **Photo | Video:** a two-way switch directly above the extra capture button (both layouts), with the
+  active side raised (red for Video). The small button with the red dot on the camera's top edge
+  switches too. In video mode the extra capture buttons show a dark ring with a glowing red dot,
+  which turns into a rounded red square while recording.
   In video mode the shutter starts and stops recording (lo-fi 640×480, 30 fps, with sound, up to
   60 s). Video gets the same look and date stamp.
 - **Dispo** (disposable mode): shoot like a disposable camera. You see through the viewfinder and
@@ -67,7 +70,7 @@ CNAME           custom domain for GitHub Pages
   roll and the full-screen viewer, then appears on its own. Developing shots can't be saved yet.
   Shots taken with Dispo off are unaffected. Turning it on explains this on the camera's screen
   (tap the message to close it).
-- **Camera** (next to Full): full-screen camera mode. The live picture fills the screen on the left
+- **Big view** (next to Full): full-screen camera mode. The live picture fills the screen on the left
   (rendered at twice the size) with only Play, ▲ ▼ and a capture button on the right, plus a button
   to leave (top-right corner), small toggles for video mode, HQ / vintage, Wide / normal and (selfie)
   Lens, and the capture button far right, half way down, with flip camera above it and the
@@ -90,16 +93,15 @@ CNAME           custom domain for GitHub Pages
   Video goes to 960×720. Off by default.
 - Option row (each with a caption: Sound / Muted, Flash, Date, Vintage / HQ on, Save, Flip): sound,
   flash, date stamp, HQ, save, and in vertical mode flip camera. Under it, the
-  named buttons: **Vertical mode** / **Horizontal mode** (tap to switch), **Camera mode** / **Video mode**
-  (turns red in video mode) and
+  named buttons: **Vertical mode** / **Horizontal mode** (tap to switch) and
   the frame type: **Film frame** (default), **No frame**, **Instant frame**, **Round frame**.
   Colour dots are on their own row underneath. Lens keeps its place in both layouts (dimmed with
   the rear camera).
 - **Horizontal on a phone** has three zones. Left: the camera, then a small row of set-and-forget
   settings (Sound, Date, Vintage/HQ, Save) lined up with its left edge, then the colours + Install.
-  Middle: the shooting panel, centred top to bottom: Play / Wide / Full / Camera / Dispo / Lens
-  (3 × 2) and the three mode pills with short names (Horizontal, Camera, Film). Right: Flip and
-  Flash side by side above the zoom rocker, then the shutter. Nothing moves when you switch between
+  Middle: the shooting panel, centred top to bottom: Play / Wide / Full / Big view / Dispo / Lens
+  (3 × 2) and the two mode pills with short names (Horizontal, Film). Right: Flip and
+  Flash side by side above the zoom rocker, then the Photo | Video switch and the shutter. Nothing moves when you switch between
   the rear and selfie cameras.
 - The coloured dots change the body: Yellow, Clear, Red, Blue, Black.
 
