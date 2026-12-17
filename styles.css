@@ -1254,6 +1254,7 @@ body.v .name-row { width: min(300px, 100cqw - 24px); }
 }
 .toggles .tg[aria-pressed='true']::after { color: #fff; }
 .toggles { margin-bottom: 14px; gap: 12px; }
+body.v .toggles { gap: 10px; } /* 7 buttons across an upright phone */
 .side-tools { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .side-tools .flash-btn { display: none; }
 .side-tools .tg { position: relative; }
@@ -1545,7 +1546,7 @@ body:not(.v) .side-tools .tg::after { content: none; }
     body:not(.v) .dock .toggles .tg::after { content: none; }
     body:not(.v) .dock-row {
       top: calc(var(--camtop) + var(--camh) + 16px);
-      left: calc(-20px - var(--camw) + 4 * 32px + 3 * 6px + 12px);
+      left: calc(-20px - var(--camw) + 5 * 32px + 4 * 6px + 12px); /* after the 5 settings */
       height: 32px;
       align-items: center;
       gap: 12px;
@@ -1561,3 +1562,97 @@ body:not(.v) .side-tools .tg::after { content: none; }
   }
 }
 @keyframes swatch-in { from { opacity: 0; transform: translateX(-6px); } }
+
+/* ------------------------------------------------------------------ choose your camera */
+.chooser {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: calc(var(--safe-t) + 16px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 16px);
+  background: #000;
+}
+.ch-in { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ch-in h1 { margin: 0; font: 700 20px/1.2 var(--sans); letter-spacing: 0.01em; color: #fff; }
+.ch-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.ch-card {
+  position: relative;
+  width: min(260px, 100%);
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  color: #fff;
+  background: #141414;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.08s, box-shadow 0.15s;
+}
+.ch-card:active { transform: scale(0.98); }
+.ch-card svg { width: 100%; height: auto; margin: 4px 0 8px; }
+.ch-card b { font: 700 16px/1.2 var(--sans); }
+.ch-card span { font: 500 12.5px/1.4 var(--sans); color: #9ca3af; }
+.ch-card.last { box-shadow: 0 0 0 2px #ffb547; }
+.ch-card.last::after {
+  content: 'Last used';
+  position: absolute;
+  top: -9px; /* sits on the ring, clear of the picture */
+  right: 16px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font: 700 10px/1.2 var(--sans);
+  color: #1a1206;
+  background: #ffb547;
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .ch-in { gap: 18px; }
+  .ch-card { width: 240px; padding: 12px 14px 14px; }
+  .ch-card svg { margin: 0 0 4px; }
+}
+
+/* ------------------------------------------------------------------ the camcorder body */
+body[data-kind='camcorder'] .shell {
+  background:
+    /* rubber grip ridges down the left side */
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 calc(0.32 * var(--u)), rgba(255, 255, 255, 0.05) calc(0.32 * var(--u)) calc(0.48 * var(--u)), transparent calc(0.48 * var(--u)) calc(1.1 * var(--u)))
+      calc(4.2 * var(--u)) calc(14 * var(--u)) / calc(12 * var(--u)) calc(15 * var(--u)) no-repeat,
+    linear-gradient(180deg, var(--body-hi) 0%, var(--body) 12%, var(--body) 84%, var(--body-lo) 100%);
+}
+body[data-kind='camcorder'] .shell::after {
+  content: 'RC-90 \00B7  CAMCORDER';
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.5 * var(--u));
+  transform: translateX(-50%);
+  font: 700 calc(1.45 * var(--u))/1 var(--sans);
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+body[data-kind='camcorder'][data-color='yellow'] .shell::after,
+body[data-kind='camcorder'][data-color='clear'] .shell::after { color: rgba(0, 0, 0, 0.45); }
+/* electronic viewfinder: a rubber eyecup */
+body[data-kind='camcorder'] .ovf {
+  width: 86%;
+  aspect-ratio: 1.45;
+  border-radius: 46%;
+  background: radial-gradient(ellipse at 50% 45%, #22344a 0 24%, #0a0c10 52%, #1a1a1c 58%, #0d0d0e 100%);
+  box-shadow: 0 0 0 calc(0.55 * var(--u)) #0d0d0e, inset 0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) rgba(0, 0, 0, 0.9);
+}
+/* the big button is REC: dark collar, red cap with REC on it */
+body[data-kind='camcorder'] .shutter { background: radial-gradient(circle at 50% 30%, #5a5b61, #2a2b2f 60%, #18181b); }
+body[data-kind='camcorder'] .shutter span { display: grid; place-items: center; }
+body[data-kind='camcorder'] .shutter span::after {
+  content: 'REC';
+  font: 800 calc(2.3 * var(--u))/1 var(--sans);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.92);
+}
+body[data-kind='camcorder'] .shutter.recording span::after { content: none; }
+/* its front (Lens view) */
+body[data-kind='camcorder'] .f-brand em::after { content: 'corder'; }

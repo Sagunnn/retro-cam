@@ -27,6 +27,16 @@ CNAME           custom domain for GitHub Pages
 
 ## Using it
 
+- **Choose your camera.** Every time the app opens, it asks which camera to use. The one you used
+  last is ringed in amber, and Enter, Space or Escape picks it. **Cameras**, in the row of toggles,
+  brings the chooser back. There are two cameras:
+  - **Pocket camera**: everything described below.
+  - **Camcorder**: a dark 90s camcorder body with a REC button. It opens in video mode with no
+    frame, and it shoots tape-style footage: smeared colour that drifts right, soft detail, lifted
+    blacks and faint scanlines. Lines occasionally slip, the bottom edge has head-switching noise,
+    and the clock is burnt in at the bottom left ("PM 9:54 / DEC.17 2026"). Stills get the same
+    look. Turning on HQ switches the tape effect off. Each camera remembers its own
+    colour, frame and Photo/Video setting.
 - **Life-size.** On a phone the camera is drawn at the real Charmera's size, 58 × 24.5 mm (scaled from
   Apple's published screen densities for each iPhone; other phones use the standard 160 dp per inch).
   On a computer it fills the window instead.

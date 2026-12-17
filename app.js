@@ -108,10 +108,20 @@
   }
 
   try { localStorage.removeItem('retrocam.dispo'); } catch { /* ignore */ }
+  // Two cameras: the pocket camera and the camcorder. Each keeps its own colour, frame and
+  // photo/video mode (the pocket camera's start from the settings saved before there were two).
+  const KINDS = ['pocket', 'camcorder'];
+  const KIND_NAME = { pocket: 'POCKET CAM', camcorder: 'CAMCORDER' };
+  const KIND_DEFAULTS = { pocket: { color: 'yellow', frame: 'film', mode: 'photo' }, camcorder: { color: 'black', frame: 'none', mode: 'video' } };
+  const kget = (kind, k) => store.get(`${kind}.${k}`, kind === 'pocket' ? store.get(k, KIND_DEFAULTS.pocket[k]) : KIND_DEFAULTS[kind][k]);
+  const startKind = KINDS.includes(store.get('kind', 'pocket')) ? store.get('kind', 'pocket') : 'pocket';
+  const okColor = (k, c) => (COLOR_NAMES[c] ? c : KIND_DEFAULTS[k].color);
+  const okFrame = (k, f) => (FRAMES.includes(f) ? f : KIND_DEFAULTS[k].frame);
   const state = {
-    color: COLOR_NAMES[store.get('color', 'yellow')] ? store.get('color', 'yellow') : 'yellow',
+    kind: startKind,
+    color: okColor(startKind, kget(startKind, 'color')),
     filter: Math.min(Math.max(0, store.get('filter', 0) | 0), FILTERS.length - 1),
-    frame: FRAMES.includes(store.get('frame', 'film')) ? store.get('frame', 'film') : 'film',
+    frame: okFrame(startKind, kget(startKind, 'frame')),
     hq: !!store.get('hq', false),
     lensOnly: !!store.get('lensOnly', false),
     // Dispo: shots can't be seen for 5 minutes, like a disposable camera. Off at every launch (not
@@ -123,12 +133,15 @@
     muted: !!store.get('muted', false),
     facing: store.get('facing', 'environment') === 'user' ? 'user' : 'environment',
     frameNo: store.get('frameNo', 0) | 0,
-    mode: store.get('mode', 'photo') === 'video' ? 'video' : 'photo',
+    mode: kget(startKind, 'mode') === 'video' ? 'video' : 'photo',
     recording: false, recorder: null, noMic: false,
     stream: null, track: null, mirror: false, torch: false,
     running: false, paused: false, busy: false, starting: false,
     cameraCount: 2, shots: 0, error: null,
   };
+
+  const kset = (k, v) => store.set(`${state.kind}.${k}`, v);
+  const isCam = () => state.kind === 'camcorder';
 
   /* ------------------------------------------------------------- helpers */
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -449,6 +462,76 @@
     ctx.drawImage(c, rect.x, rect.y);
   }
 
+  /* ----- camcorder: 90s tape. Per row: colour smeared sideways and shifted right (tape keeps
+     colour at a fraction of the picture's sharpness), softer detail, lifted blacks, interlaced
+     lines, now and then a row that slips a pixel, and the ragged head-switching band along the
+     bottom of every tape frame. */
+  const T = { w: 0 };
+  let tapeFrame = 0;
+  function vhs(ctx, w, h) {
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    if (T.w !== w) {
+      T.w = w;
+      T.y = new Float32Array(w); T.u = new Float32Array(w); T.v = new Float32Array(w);
+      T.pu = new Float32Array(w + 1); T.pv = new Float32Array(w + 1);
+    }
+    const { y: Y, u: U, v: V, pu: PU, pv: PV } = T;
+    const k = w / 640;
+    const r = Math.max(1, Math.round(4 * k)), shift = Math.max(1, Math.round(2 * k));
+    const band = Math.max(2, Math.round(h * 0.022));
+    tapeFrame++;
+    const slip = Math.max(1, Math.round(k));
+    for (let row = 0; row < h; row++) {
+      const o = row * w * 4;
+      PU[0] = 0; PV[0] = 0;
+      for (let x = 0, i = o; x < w; x++, i += 4) {
+        const R = d[i], G = d[i + 1], B = d[i + 2];
+        const L = 0.299 * R + 0.587 * G + 0.114 * B;
+        Y[x] = L; U[x] = B - L; V[x] = R - L;
+        PU[x + 1] = PU[x] + U[x]; PV[x + 1] = PV[x] + V[x];
+      }
+      const inBand = row >= h - band;
+      let dx = 0;
+      if (inBand) dx = Math.round((3 + Math.random() * 6) * k);
+      else if (Math.random() < 0.012) dx = Math.random() < 0.5 ? -slip : slip;
+      const line = row & 1 ? 0.92 : 1;
+      for (let x = 0, i = o; x < w; x++, i += 4) {
+        let sx = x - dx;
+        if (sx < 1) sx = 1; else if (sx > w - 2) sx = w - 2;
+        let L = (Y[sx - 1] + 2 * Y[sx] + Y[sx + 1]) * 0.25;
+        let c = sx - shift;
+        if (c < 0) c = 0;
+        const a = c - r < 0 ? 0 : c - r, b = c + r > w - 1 ? w - 1 : c + r, n = b - a + 1;
+        const cu = ((PU[b + 1] - PU[a]) / n) * 1.12, cv = ((PV[b + 1] - PV[a]) / n) * 1.18;
+        L = L * 0.9 + 12;
+        if (inBand) L += (Math.random() - 0.5) * 70;
+        const R = L + cv, B = L + cu, G = (L - 0.299 * R - 0.114 * B) / 0.587;
+        d[i] = R * line; d[i + 1] = G * line; d[i + 2] = B * line;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  // On-screen camcorder clock, burnt in bottom-left: "AM 10:23" over "DEC.17 2026".
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  function drawCamStamp(ctx, rect, when) {
+    const d = when || new Date();
+    const hr = d.getHours();
+    const l1 = `${hr < 12 ? 'AM' : 'PM'} ${((hr + 11) % 12) + 1}:${pad(d.getMinutes())}`;
+    const l2 = `${MON[d.getMonth()]}.${d.getDate()} ${d.getFullYear()}`;
+    const fs = Math.max(7, Math.round(Math.min(rect.w * 0.75, rect.h) * 0.07));
+    const x = rect.x + rect.w * 0.06, y2 = rect.y + rect.h - rect.h * 0.07, y1 = y2 - fs * 1.15;
+    const o = Math.max(1, Math.round(fs * 0.09));
+    ctx.save();
+    ctx.font = `bold ${fs}px "Courier New", Courier, monospace`;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillText(l1, x + o, y1 + o); ctx.fillText(l2, x + o, y2 + o);
+    ctx.fillStyle = '#f3f3ee';
+    ctx.fillText(l1, x, y1); ctx.fillText(l2, x, y2);
+    ctx.restore();
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
     ctx.moveTo(x + r, y);
@@ -571,9 +654,15 @@
     const w = canvas.width, h = canvas.height;
     processPixels(ctx, w, h, f, Math.max(w, h) / REF_W);
     bloom(canvas, ctx, f.bloom);
+    if (isCam() && !state.hq) vhs(ctx, w, h);
     if (opts.frame === 'film') return; // film border + date are added around the saved photo
     const rect = drawFrame(ctx, w, h, opts.frame);
-    if (opts.date) drawDateStamp(ctx, rect, dateString(opts.when));
+    if (opts.date) stampFor(ctx, rect, opts.when);
+  }
+  // the date as the camera prints it: LED digits, or the camcorder's on-screen clock
+  function stampFor(ctx, rect, when) {
+    if (isCam()) drawCamStamp(ctx, rect, when);
+    else drawDateStamp(ctx, rect, dateString(when));
   }
 
   /* -------------------------------------------------------------- live */
@@ -604,8 +693,9 @@
       processPixels(recCtx, rw, rh, f, Math.max(rw, rh) / REF_W);
       const t2 = performance.now();
       bloom(recCanvas, recCtx, f.bloom);
+      if (isCam() && !state.hq) vhs(recCtx, rw, rh);
       const t3 = performance.now();
-      if (state.date) drawDateStamp(recCtx, { x: 0, y: 0, w: rw, h: rh }, dateString());
+      if (state.date) stampFor(recCtx, { x: 0, y: 0, w: rw, h: rh }, new Date());
       present(recCanvas);
       if (recTrack) recTrack.requestFrame();
       if (DEBUG) DEBUG.push([t1 - t0, t2 - t1, t3 - t2, performance.now() - t3]);
@@ -709,7 +799,7 @@
     const rec = {
       kind: 'video', created: now, filter: FILTERS[state.filter].name, n: state.frameNo,
       developAt: state.disposable ? now + DEVELOP_MS : 0,
-      duration: Math.round((now - recStart) / 1000), blob, thumb,
+      duration: Math.round((performance.now() - recStart) / 1000), blob, thumb,
     };
     rec.id = await roll.add(rec);
     state.shots += 1;
@@ -722,7 +812,7 @@
     if (lcdShow.mode !== 'live') hideLcdShow();
     if (state.recording) stopRecording();
     state.mode = mode;
-    store.set('mode', mode);
+    kset('mode', mode);
     updateHud();
     lcdMsg(mode === 'video' ? 'VIDEO' : 'PHOTO');
     // video needs the microphone too, so reopen the camera with audio (and drop it again for photos)
@@ -1063,12 +1153,13 @@
     sensorCtx.imageSmoothingEnabled = true;
     sensorCtx.imageSmoothingQuality = 'high';
     [OUT_W, OUT_H] = shape(1440, 1080);
-    const [SENSOR_W, SENSOR_H] = shape(832, 624);
+    const [SENSOR_W, SENSOR_H] = isCam() ? [640, 480] : shape(832, 624); // camcorder: one tape frame
     if (sensor.width !== SENSOR_W || sensor.height !== SENSOR_H) { sensor.width = SENSOR_W; sensor.height = SENSOR_H; }
     sensorCtx.imageSmoothingEnabled = true;
     sensorCtx.imageSmoothingQuality = 'high';
     drawCover(sensorCtx, SENSOR_W, SENSOR_H, src, srcW, srcH, mirror, turn);
     processPixels(sensorCtx, SENSOR_W, SENSOR_H, f, SENSOR_W / REF_W);
+    if (isCam()) vhs(sensorCtx, SENSOR_W, SENSOR_H);
     // 2. the camera's own sharpening and 3. its JPEG engine
     sharpen(sensorCtx, SENSOR_W, SENSOR_H, SHARPEN);
     const crunched = await decodeImage(await canvasToBlob(sensor, 'image/jpeg', CRUNCH_QUALITY));
@@ -1090,10 +1181,10 @@
       final = filmBorder(out, state.frameNo, state.date ? dateString(when) : '');
     } else {
       const rect = drawFrame(octx, OUT_W, OUT_H, state.frame);
-      if (state.date) drawDateStamp(octx, rect, dateString(when));
+      if (state.date) stampFor(octx, rect, when);
     }
     const meta = {
-      created: when.getTime(), filter: f.name, frame: state.frame,
+      created: when.getTime(), filter: f.name, frame: state.frame, camera: state.kind,
       date: state.date, n: state.frameNo,
       developAt: state.disposable ? when.getTime() + DEVELOP_MS : 0,
     };
@@ -1754,7 +1845,7 @@
     document.querySelectorAll('[data-set-color]').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.setColor === c));
     });
-    store.set('color', c);
+    kset('color', c);
     if (announce) lcdMsg(COLOR_NAMES[c], 1100);
   }
 
@@ -1884,7 +1975,7 @@
     el.frameBtn.addEventListener('click', () => {
       press();
       state.frame = FRAMES[(FRAMES.indexOf(state.frame) + 1) % FRAMES.length];
-      store.set('frame', state.frame);
+      kset('frame', state.frame);
       updateHud();
       lcdMsg(FRAME_LABEL[state.frame]);
     });
@@ -2008,6 +2099,10 @@
     el.lcd.addEventListener('pointercancel', () => { sx = null; });
 
     document.addEventListener('keydown', (e) => {
+      if (!$('chooser').hidden) {
+        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); chooseKind(state.kind); }
+        return;
+      }
       if (fullCam && e.key === 'Escape' && !viewer.open && el.rollSheet.hidden) { setFullCam(false); return; }
       if (viewer.open) {
         if (e.key === 'Escape') closeViewer();
@@ -2070,6 +2165,40 @@
     document.documentElement.style.setProperty('--mm', `${(ppi / 25.4).toFixed(3)}px`);
   }
 
+  /* ------------------------------------------------------- choose camera */
+  // Shown at every launch (last pick highlighted) and from the Cameras button.
+  function applyKind(kind) {
+    state.kind = kind;
+    store.set('kind', kind);
+    document.body.dataset.kind = kind;
+    setColor(okColor(kind, kget(kind, 'color')), false);
+    state.frame = okFrame(kind, kget(kind, 'frame'));
+    state.mode = kget(kind, 'mode') === 'video' ? 'video' : 'photo';
+    updateHud();
+  }
+  function showChooser() {
+    const ch = $('chooser');
+    ch.querySelectorAll('.ch-card').forEach((c) => c.classList.toggle('last', c.dataset.kind === state.kind));
+    ch.hidden = false;
+    const last = ch.querySelector('.ch-card.last');
+    if (last) last.focus({ preventScroll: true });
+  }
+  function chooseKind(kind) {
+    const prevMode = state.mode, prevKind = state.kind;
+    if (state.recording) stopRecording();
+    applyKind(kind);
+    $('chooser').hidden = true;
+    if (!state.running && !state.starting) startCamera();
+    else if (state.mode !== prevMode) startCamera(); // video needs the microphone, photos don't
+    if (kind !== prevKind || !state.running) lcdMsg(KIND_NAME[kind], 1300);
+  }
+  function initChooser() {
+    document.querySelectorAll('.ch-card').forEach((c) => c.addEventListener('click', () => { press(); chooseKind(c.dataset.kind); }));
+    $('kindBtn').addEventListener('click', () => { press(); showChooser(); });
+    document.body.dataset.kind = state.kind;
+    showChooser();
+  }
+
   /* --------------------------------------------------------------- boot */
   function boot() {
     lifeSize();
@@ -2087,7 +2216,7 @@
     initBattery();
     initInstall();
     syncRoll();
-    startCamera();
+    initChooser(); // the camera starts once a camera is picked
     if ('serviceWorker' in navigator && window.isSecureContext) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW registration failed', e));
